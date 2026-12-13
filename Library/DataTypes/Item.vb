@@ -119,12 +119,12 @@ Public Structure Item
 
     ''' <summary>
     ''' Gets whether the game offers the Auto/Manual toggle for this item: it must be an M4A1 and its attribute
-    ''' must not be 0x00 (an M4A1 with attribute 0x00 shows no toggle, even though its ID is an assault rifle).
+    ''' must have the 0x10 flag (an M4A1 with attribute 0x00 to 0x0F shows no toggle in the game, even though its ID is an assault rifle).
     ''' </summary>
     <Description("Gets whether the game offers the Auto/Manual toggle for this item.")>
     Public ReadOnly Property CanSwitchFireMode As Boolean
         Get
-            Return FireMode IsNot Nothing AndAlso Attribute <> ItemAttribute.NoAmmoDisplay
+            Return FireMode IsNot Nothing AndAlso Attribute.HasFireModeSwitch()
         End Get
     End Property
 

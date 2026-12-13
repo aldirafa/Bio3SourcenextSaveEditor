@@ -242,7 +242,7 @@ Observed when setting the flag by hand and then switching mode in the game:
 
 - Infinite ammo stays infinite (`0x17` ↔ `0x13`, and `0x1B` behaves the same way).
 - A **count or percentage becomes a percentage**: `0x1D` and `0x15` both become `0x16` (auto) or `0x12` (manual). The same goes for "no display" with the flag (`0x10`, `0x14`, `0x18`, `0x1C`).
-- Attribute **`0x00` has no toggle** in the game, even on an M4A1 ID (`Item.CanSwitchFireMode` is false). `0x04`, `0x08` and `0x0C` were not tested.
+- Only attributes **with the `0x10` flag (`0x10`–`0x1F`) have a toggle** in the game. `0x00`–`0x0F` show none, even on an M4A1 ID (`Item.CanSwitchFireMode` is false).
 - The colour is overwritten: red for auto, green for manual, whatever it was before.
 
 `Item.WithFireMode(FireMode.Auto | FireMode.Manual)` writes the ID, flag and colour together, the way the game does. See [[Library API]].

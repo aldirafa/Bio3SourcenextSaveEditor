@@ -82,8 +82,8 @@ Public Class ItemAttributeTests
         Assert.Equal(mode, item.FireMode)
     End Sub
 
-    ' Every value 0x00-0x1F, observed in game (04/08/0C were assumed to behave like 10/14/18/1C).
-    ' 0x00: the game shows no Auto/Manual toggle at all (-1 = cannot switch).
+    ' Every value 0x00-0x1F, observed in game (0x00-0x0F have no toggle, 0x10-0x1F have one).
+    ' 0x00-0x0F: the game shows no Auto/Manual toggle (-1 = cannot switch), even on an M4A1 ID.
     ' Infinite family stays infinite (auto 0x17, manual 0x13); everything else, including "no display" with
     ' the 0x10 flag, becomes a percentage (auto 0x16, manual 0x12).
     ' Columns: before, after switching to Auto, after switching to Manual.
@@ -91,21 +91,21 @@ Public Class ItemAttributeTests
     Public Sub WithFireMode_AllValues_00_To_1F()
         Dim table(,) As Integer = {
             {&H00, -1, -1},
-            {&H01, &H16, &H12},
-            {&H02, &H16, &H12},
-            {&H03, &H17, &H13},
-            {&H04, &H16, &H12},
-            {&H05, &H16, &H12},
-            {&H06, &H16, &H12},
-            {&H07, &H17, &H13},
-            {&H08, &H16, &H12},
-            {&H09, &H16, &H12},
-            {&H0A, &H16, &H12},
-            {&H0B, &H17, &H13},
-            {&H0C, &H16, &H12},
-            {&H0D, &H16, &H12},
-            {&H0E, &H16, &H12},
-            {&H0F, &H17, &H13},
+            {&H01, -1, -1},
+            {&H02, -1, -1},
+            {&H03, -1, -1},
+            {&H04, -1, -1},
+            {&H05, -1, -1},
+            {&H06, -1, -1},
+            {&H07, -1, -1},
+            {&H08, -1, -1},
+            {&H09, -1, -1},
+            {&H0A, -1, -1},
+            {&H0B, -1, -1},
+            {&H0C, -1, -1},
+            {&H0D, -1, -1},
+            {&H0E, -1, -1},
+            {&H0F, -1, -1},
             {&H10, &H16, &H12},
             {&H11, &H16, &H12},
             {&H12, &H16, &H12},
