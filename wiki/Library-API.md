@@ -114,6 +114,44 @@ F# needs literal suffixes where the .NET type is a `short` (`200s`) or `byte` (`
 var better = item.WithAmmo(30).WithAttribute(ItemAttribute.AmmoDisplayInfiniteGreen);
 ```
 
+## Item attributes and the M4A1
+
+The attribute byte of an item is a display mode, a colour and an Auto/Manual flag ([[Save Format]] has the layout). `ItemAttribute` names the combinations, and `ItemAttributeInfo` reads and builds them, so you do not need to do bit maths:
+
+```csharp
+using Library;
+
+var attr = ItemAttribute.AmmoDisplayInfiniteRed_FireModeSwitch;   // 0x17
+attr.GetDisplayMode();                 // Infinite
+attr.GetColor();                       // Red
+attr.HasFireModeSwitch();              // true
+
+var yellow = attr.WithColor(AmmoDisplayColor.Yellow);                                      // 0x1B
+var built  = ItemAttributeInfo.Compose(AmmoDisplayMode.Percentage, AmmoDisplayColor.Blue); // 0x0E
+```
+
+The M4A1 is two item IDs (auto `0x0F`, manual `0x0E`), and the game rewrites the ID *and* the attribute when you switch mode. `Item.WithFireMode` does the same, so the two never disagree:
+
+```csharp
+var item   = new Item(ItemID.AssaultRifleAuto, 255, ItemAttribute.AmmoDisplayInfiniteRed_FireModeSwitch); // 0x17
+var manual = item.WithFireMode(FireMode.Manual);   // ID 0x0E, attribute 0x13 (infinite, green)
+manual.FireMode;                                   // Manual   (Nothing for any other item)
+```
+
+It throws `InvalidOperationException` for an item that is not an M4A1. Inside a save, with the immutable model:
+
+```csharp
+var edited = save.WithJillsInventory(inv => inv.WithItem(0, i => i.WithFireMode(FireMode.Manual)));
+```
+
+```fsharp
+let edited =
+    save.WithJillsInventory(fun inv ->
+        inv.WithItem(0, fun i -> i.WithFireMode(FireMode.Manual)))
+```
+
+`WithFireMode` follows what was seen in the game: infinite ammo stays infinite, a count or percentage becomes a percentage, the colour is red for auto and green for manual, and the ammo byte is kept. In VB.NET the helpers are extension methods too (`attr.GetColor()`), and in F# they appear after `open Library`.
+
 ## Converting between the models
 
 ```csharp

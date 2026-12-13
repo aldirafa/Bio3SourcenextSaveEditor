@@ -18,7 +18,7 @@ A save editor and .NET library for **Resident Evil 3: Nemesis (Sourcenext)** `.b
 
 - ✅ Offsets were checked against **one real Sourcenext save**. Loading and saving it gives the same bytes, and every edit is covered by tests.
 - ⚠️ **Not yet confirmed in the game:** that edited saves load, and whether the save has a checksum.
-- ⚠️ Some values are still unknown: save names, room/event ids, the unit of the time counter, and some item attributes (see [[Research Notes]]).
+- ⚠️ Some values are still unknown: save names, room/event ids, the unit of the time counter, and a few rarely used item attribute values (see [[Research Notes]]).
 
 ## Credits
 

@@ -11,7 +11,7 @@
   <text x="196" y="226" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#9A9DA4">FF = 255 remaining</text>
   <rect x="56" y="252" width="116" height="68" rx="8" fill="#2A2210" stroke="#E3A72F" stroke-width="2"/><text x="114.0" y="299.3" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="700" fill="#E3A72F">17</text>
   <text x="196" y="282" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#EDE8DC">Attribute</text>
-  <text x="196" y="310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#9A9DA4">display mode (0x17: undocumented)</text>
+  <text x="196" y="310" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#9A9DA4">infinite, red, Auto/Manual switch</text>
   <rect x="56" y="336" width="116" height="68" rx="8" fill="#1D2025" stroke="#2A2D33" stroke-width="1.5"/><text x="114.0" y="383.3" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="38" font-weight="700" fill="#9A9DA4">00</text>
   <text x="196" y="366" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#EDE8DC">Always 00</text>
   <text x="196" y="394" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="20" fill="#9A9DA4">kept as-is when saving</text>

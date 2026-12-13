@@ -7,17 +7,21 @@ This project started as a proof of concept built from a PC-version hex guide and
 | # | Question | What we know | Status |
 | ---: | --- | --- | --- |
 | 1 | **Is there a checksum?** | The sample loads and saves byte for byte, and the guide mentions "checksum fixing" for the PC save file. Nothing here recalculates a checksum, and an edited save has not been loaded in the game yet | **Needs an in-game test** |
-| 2 | **M4A1 attribute** | The guide has the M4A1 as two IDs: `0x0E` manual and `0x0F` auto. In the sample, every M4A1 (`0x0F`) has attribute `0x17`, which the guide does not list. `0x17` is `0x10 + 0x07` (the "infinite, red" value plus bit `0x10`). It is not known which attribute value goes with auto or manual mode, or what bit `0x10` means | Being tested |
+| 2 | **M4A1 attribute and fire mode** | **Answered by experiment.** Bit `0x10` of the attribute marks a weapon with an Auto/Manual switch. Switching in the game changes the ID (`0x0F` auto ↔ `0x0E` manual) and rewrites the attribute: red for auto (`0x17` infinite, `0x16` percentage), green for manual (`0x13`, `0x12`). See [[Save Format]] | ✅ Done, in the library as `Item.WithFireMode` |
 | 3 | What is in the header (`0x0000`–`0x01FF`)? | Not parsed. The sample starts `53 43 11 01` ("SC"), which looks like a PlayStation memory-card save header | Unknown |
 | 4 | What do the `SaveGameName` values mean? | `0x021B` holds a name id (warehouse, alley…); the sample has `10`. No mapping | Unknown |
 | 5 | What are the room/event ids? | `Room` (`0x0250`) works together with `Area` (`0x024E`) and X/Y. The guide says `0x00`–`0x20` mostly work, with crashes and wall-walking possible. No list | Unknown |
 | 6 | What unit is the time counter? | `Time` (`0x0200`) is a `UInt32`; setting it to 0 resets the clock. The sample has `0x0007763D` (489,021) | Unknown |
 | 7 | What is the block at `0x0530`? | Not an item slot. Looks like `[?, weapon, sidepack, 00]`, a duplicate of `0x0535`/`0x0536`: Jill `01 05 0A 00`, Carlos `00 0F 08 00` | Observation only |
-| 8 | Which item attribute values exist besides the ten in `ItemAttribute`? | `0x17` appears on the M4A1 (above). Other weapons and items in the sample only use listed values | Open |
+| 8 | Which other attribute values exist? | The attribute is display mode + colour + switch flag (see [[Save Format]]); yellow was missing from the PC guide. Still untried: colour with no display mode (`0x04`, `0x08`, `0x0C`), the flag with no mode (`0x10`, `0x14`, `0x18`, `0x1C`), and the high bits `0x20`, `0x40`, `0x80` | Open |
+| 9 | Which is the source of truth for the M4A1 mode: the ID or the attribute colour? | The game changes both together, so the library reads `Item.FireMode` from the ID. An ID/attribute mismatch (for example `0x0E` with `0x17`) has not been tried | Needs an in-game test |
+| 10 | What does the `0x10` flag do on items that are not an M4A1? | Not tried (for example a handgun with `0x17`). It may be ignored, shown wrongly, or crash | Needs an in-game test |
+| 11 | What does the ammo byte mean in percentage mode? | The sample has the M4A1 with ammo `0xFF` and `0x64` | Open |
 
 ## What has been checked
 
 - Each offset in [[Save Format]] holds a plausible documented value in the sample save.
+- The attribute model (display mode, colour, Auto/Manual flag) and the M4A1 mode switch were **tested in the game** by the maintainer: yellow `0x09`–`0x0B`, flag values `0x15`, `0x1B`, `0x1D`, and the results of switching mode in the game.
 - Loading then saving the sample gives identical bytes, and every edit changes only its own bytes (`Library.Tests`).
 - The item box is **63 slots**: the guide's "bottom end" address `0x0530` is the block in row 7, not a slot.
 
