@@ -3,6 +3,14 @@
 </p>
 
 <p align="center">
+  <a href="https://www.nuget.org/packages/RE3.Sourcenext.SaveFile"><img src="https://img.shields.io/nuget/vpre/RE3.Sourcenext.SaveFile?logo=nuget&label=NuGet" alt="NuGet version"></a>
+  <a href="https://www.nuget.org/packages/RE3.Sourcenext.SaveFile"><img src="https://img.shields.io/nuget/dt/RE3.Sourcenext.SaveFile?logo=nuget&label=downloads" alt="NuGet downloads"></a>
+  <a href="./LICENSE.txt"><img src="https://img.shields.io/github/license/aldirafa/Bio3SourcenextSaveEditor" alt="MIT license"></a>
+  <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet" alt=".NET 10">
+  <a href="https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki"><img src="https://img.shields.io/badge/docs-wiki-blue?logo=github" alt="Documentation wiki"></a>
+</p>
+
+<p align="center">
   <a href="https://ko-fi.com/Y0F020WAJC"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support on Ko-fi"></a>
 </p>
 
@@ -59,7 +67,7 @@ Click **Load Save File**, pick a `.bio3`, edit, then **Save Changes**. Click any
 
 ### Use the library
 
-The library is the NuGet package **`RE3.Sourcenext.SaveFile`** (pre-release versions for now). It targets `net10.0` and has no UI dependencies and no game assets:
+The library is the NuGet package [**`RE3.Sourcenext.SaveFile`**](https://www.nuget.org/packages/RE3.Sourcenext.SaveFile) (pre-release versions for now). It targets `net10.0` and has no UI dependencies and no game assets:
 
 ```
 dotnet add package RE3.Sourcenext.SaveFile --prerelease
