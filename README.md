@@ -28,7 +28,7 @@ Edit your **Resident Evil 3: Nemesis (Sourcenext)** saves. One `.bio3` file is o
 A save is plain bytes at fixed offsets. An inventory slot is four bytes: item, ammo, attribute, and a zero. Health is a 16-bit little-endian number, so `E7 03` is `0x03E7` = 999. The picture above and the one below are decoded from a real Sourcenext save.
 
 <p align="center">
-  <img src="./assets/readme/item-slot.svg" width="100%" alt="Left: one inventory slot, 0F FF 17 00, decoded as item ID 0F (M4A1 auto), 255 ammo, attribute 17 and a zero byte. Right: health bytes E7 03 read as 0x03E7, which is 999, and WithHealth(200) writing C8 00.">
+  <img src="./assets/readme/item-slot.svg" width="100%" alt="Left: one inventory slot, 0F FF 17 00, decoded as item ID 0F (M4A1 auto), 255 ammo, attribute 17 (infinite, red, Auto/Manual switch) and a zero byte. Right: health bytes E7 03 read as 0x03E7, which is 999, and WithHealth(200) writing C8 00.">
 </p>
 
 The offsets come from the PC-version hex editing guide by Shockproof JAMO, **minus `0x2000`**: the original `BU00.SAV` holds 15 slots behind a 0x2000-byte table of contents, while a Sourcenext `.bio3` holds a single slot with none. The full map is on the [Save Format](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Save-Format) wiki page.
@@ -112,7 +112,8 @@ More examples, validation rules and conversions between the two models are in th
 
 - ✅ Offsets were checked against **one real Sourcenext save**, and loading then saving it gives the **same bytes**. Every edit is covered by [tests](./Library.Tests).
 - ⚠️ **Not yet confirmed in the game:** that edited saves load, and whether the save has a checksum.
-- ⚠️ Still being researched: the save-name and room/event values, the unit of the time counter, and attribute values the guide does not list (for example the M4A1 uses `0x17`). See [Research Notes](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Research-Notes).
+- ✅ Item attributes were worked out by testing in the game, including colours the guide leaves out and the M4A1's Auto/Manual switch.
+- ⚠️ Still being researched: the save-name and room/event values, the unit of the time counter, and a few untried attribute values. See [Research Notes](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Research-Notes).
 - The library validates what it can: negative health and item IDs above `0x85` (which crash the game) are rejected.
 
 ## Documentation

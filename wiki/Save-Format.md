@@ -54,13 +54,13 @@ Every inventory and item-box slot is **4 bytes**:
 | ---: | --- |
 | 0 | Item ID, see [Item IDs](#item-ids) |
 | 1 | Ammo or uses remaining, `00`–`FF` |
-| 2 | Attribute: how the ammo/uses are displayed, see [Item attributes](#item-attributes) |
+| 2 | Attribute: how the ammo/uses are displayed (mode, colour, Auto/Manual switch), see [Item attributes](#item-attributes) |
 | 3 | Always `00`. The library keeps it as-is |
 
 An empty slot is `00 00 00 00`. Example, the first 5 slots of Jill's inventory in the sample (`0x040C`):
 
 ```
-0x40C  0F FF 17 00   M4A1 (auto), 255, attribute 0x17
+0x40C  0F FF 17 00   M4A1 (auto), 255, infinite · red · Auto/Manual switch
 0x410  05 06 03 00   Magnum, 6, infinite (green)
 0x414  0A 01 03 00   M66 rocket launcher, infinite (green)
 0x418  25 01 00 00   green + blue herb mix
@@ -212,7 +212,44 @@ Generated from `Library/DataTypes/ItemID.vb`. "Unknown" items are puzzle items t
 
 ## Item attributes
 
-Generated from `Library/DataTypes/ItemAttribute.vb`.
+The third byte of a slot says how the ammo or uses are shown. It is made of three parts, which `ItemAttributeInfo` in the library reads and builds:
+
+```
+0x17 = 0001 0111
+       |||| ||++- display mode: 00 none, 01 count, 10 percentage, 11 infinite
+       |||| ++--- colour:       00 green, 01 red, 10 yellow, 11 blue
+       |||+------ 0x10: the weapon has an Auto/Manual switch
+```
+
+| Part | Bits | Values |
+| --- | --- | --- |
+| Display mode | `0x03` | `00` none · `01` count · `10` percentage · `11` infinite |
+| Colour | `0x0C` | `00` green · `04` red · `08` yellow · `0C` blue |
+| Auto/Manual switch | `0x10` | set on the M4A1 |
+
+These were found by experiment in the game by the maintainer. The PC guide lists only green, red and blue and has no `0x10` flag, so **yellow (`0x09`–`0x0B`) and the switch variants (`0x11`–`0x1F`) are new here**.
+
+### The M4A1 and the `0x10` flag
+
+The M4A1 is stored as two item IDs, `0x0E` (manual) and `0x0F` (auto). Switching mode in the game changes both the **ID** and the **attribute**:
+
+| Mode | ID | Colour | Infinite ammo | Percentage |
+| --- | --- | --- | --- | --- |
+| Auto | `0x0F` | red | `0x17` | `0x16` |
+| Manual | `0x0E` | green | `0x13` | `0x12` |
+
+Observed when setting the flag by hand and then switching mode in the game:
+
+- Infinite ammo stays infinite (`0x17` ↔ `0x13`, and `0x1B` behaves the same way).
+- A **count or percentage becomes a percentage**: `0x1D` and `0x15` both become `0x16` (auto) or `0x12` (manual). The same goes for "no display" with the flag (`0x10`, `0x14`, `0x18`, `0x1C`).
+- Only attributes **with the `0x10` flag (`0x10`–`0x1F`) have a toggle** in the game. `0x00`–`0x0F` show none, even on an M4A1 ID (`Item.CanSwitchFireMode` is false).
+- The colour is overwritten: red for auto, green for manual, whatever it was before.
+
+`Item.WithFireMode(FireMode.Auto | FireMode.Manual)` writes the ID, flag and colour together, the way the game does. See [[Library API]].
+
+### Named values
+
+Generated from `Library/DataTypes/ItemAttribute.vb`. Any other byte value can still be stored and is preserved when saving.
 
 | Value | Name in code | Meaning |
 | --- | --- | --- |
@@ -223,11 +260,26 @@ Generated from `Library/DataTypes/ItemAttribute.vb`.
 | `0x05` | `AmmoDisplayRed` | Ammo remaining display (Red) |
 | `0x06` | `AmmoDisplayPercentageRed` | % (percentage) of ammo remaining display (Red) |
 | `0x07` | `AmmoDisplayInfiniteRed` | Infinite ammo (Red) |
+| `0x09` | `AmmoDisplayYellow` | Ammo remaining display (Yellow) |
+| `0x0A` | `AmmoDisplayPercentageYellow` | % (percentage) of ammo remaining display (Yellow) |
+| `0x0B` | `AmmoDisplayInfiniteYellow` | Infinite ammo (Yellow) |
 | `0x0D` | `AmmoDisplayBlue` | Ammo remaining display (Blue) |
 | `0x0E` | `AmmoDisplayPercentageBlue` | % (percentage) of ammo remaining display (Blue) |
 | `0x0F` | `AmmoDisplayInfiniteBlue` | Infinite ammo (Blue) |
+| `0x11` | `AmmoDisplayGreen_FireModeSwitch` | Ammo remaining display (Green) + Auto/Manual switch |
+| `0x12` | `AmmoDisplayPercentageGreen_FireModeSwitch` | % (percentage) of ammo remaining display (Green) + Auto/Manual switch |
+| `0x13` | `AmmoDisplayInfiniteGreen_FireModeSwitch` | Infinite ammo (Green) + Auto/Manual switch |
+| `0x15` | `AmmoDisplayRed_FireModeSwitch` | Ammo remaining display (Red) + Auto/Manual switch |
+| `0x16` | `AmmoDisplayPercentageRed_FireModeSwitch` | % (percentage) of ammo remaining display (Red) + Auto/Manual switch |
+| `0x17` | `AmmoDisplayInfiniteRed_FireModeSwitch` | Infinite ammo (Red) + Auto/Manual switch |
+| `0x19` | `AmmoDisplayYellow_FireModeSwitch` | Ammo remaining display (Yellow) + Auto/Manual switch |
+| `0x1A` | `AmmoDisplayPercentageYellow_FireModeSwitch` | % (percentage) of ammo remaining display (Yellow) + Auto/Manual switch |
+| `0x1B` | `AmmoDisplayInfiniteYellow_FireModeSwitch` | Infinite ammo (Yellow) + Auto/Manual switch |
+| `0x1D` | `AmmoDisplayBlue_FireModeSwitch` | Ammo remaining display (Blue) + Auto/Manual switch |
+| `0x1E` | `AmmoDisplayPercentageBlue_FireModeSwitch` | % (percentage) of ammo remaining display (Blue) + Auto/Manual switch |
+| `0x1F` | `AmmoDisplayInfiniteBlue_FireModeSwitch` | Infinite ammo (Blue) + Auto/Manual switch |
 
-> **Not in this table:** the M4A1 (`0x0E` manual, `0x0F` auto) appears in the sample with attribute `0x17`, which the guide does not list. Unlisted values are preserved byte for byte when saving. See [[Research Notes]].
+The variants with `_FireModeSwitch` are inferred from the pattern. Only `0x12`, `0x13`, `0x15`, `0x16`, `0x17`, `0x1B` and `0x1D` have been seen in the game so far.
 
 ## Play area
 
