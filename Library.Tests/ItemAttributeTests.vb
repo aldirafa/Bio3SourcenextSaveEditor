@@ -176,10 +176,11 @@ Public Class ItemAttributeTests
         Assert.Equal(FireMode.Auto, mixed.FireMode)
         Assert.Equal(FireMode.Manual, mixed.ToggleMode)
 
-        ' No toggle: no flag, a strange fourth byte, or not an M4A1.
+        ' No toggle: no flag, or a strange fourth byte. Any item with the flag has one.
         Assert.Null(New Item(New Byte() {&HF, &HFF, &H7, &H1}).ToggleMode)
         Assert.Null(New Item(New Byte() {&HF, &HFF, &H17, &H5}).ToggleMode)
-        Assert.Null(New Item(New Byte() {&H3, &H10, &H17, &H0}).ToggleMode)
+        Assert.Equal(FireMode.Auto, New Item(New Byte() {&H3, &H10, &H17, &H0}).ToggleMode)
+        Assert.Null(New Item(New Byte() {&H3, &H10, &H7, &H0}).ToggleMode)
     End Sub
 
     <Fact>
@@ -188,10 +189,20 @@ Public Class ItemAttributeTests
         Assert.Equal(start.ToBytes(), start.WithFireMode(FireMode.Manual).WithFireMode(FireMode.Auto).ToBytes())
     End Sub
 
+    ' Observed in game: the 0x10 flag shows the toggle on any item, and pressing it turns the item into an M4A1.
     <Fact>
-    Public Sub WithFireMode_OnOtherItems_Throws_AndFireModeIsNothing()
-        Dim handgun = New Item(ItemID.Handgun, 15, ItemAttribute.AmmoDisplayGreen)
+    Public Sub WithFireMode_OnOtherItemsWithTheFlag_TurnsThemIntoAnM4A1()
+        Dim handgun = New Item(ItemID.Handgun, 15, ItemAttribute.AmmoDisplayInfiniteRed_FireModeSwitch)
         Assert.Null(handgun.FireMode)
+        Assert.True(handgun.CanSwitchFireMode)
+        Dim manual = handgun.WithFireMode(FireMode.Manual)
+        Assert.Equal(New Byte() {&HE, 15, &H13, &H1}, manual.ToBytes())
+    End Sub
+
+    <Fact>
+    Public Sub WithFireMode_WithoutTheFlag_Throws()
+        Dim handgun = New Item(ItemID.Handgun, 15, ItemAttribute.AmmoDisplayGreen)
+        Assert.False(handgun.CanSwitchFireMode)
         Assert.Throws(Of InvalidOperationException)(Function() handgun.WithFireMode(FireMode.Auto))
     End Sub
 

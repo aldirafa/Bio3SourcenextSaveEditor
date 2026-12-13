@@ -140,18 +140,19 @@ Public Structure Item
     End Property
 
     ''' <summary>
-    ''' Gets whether the game offers the Auto/Manual toggle for this item: it must be an M4A1 and its attribute
-    ''' must have the 0x10 flag (an M4A1 with attribute 0x00 to 0x0F shows no toggle in the game, even though its ID is an assault rifle).
+    ''' Gets whether the game offers the Auto/Manual toggle for this item: its attribute must have the 0x10 flag.
+    ''' This holds for any item, not only the M4A1; an M4A1 with attribute 0x00 to 0x0F shows no toggle.
     ''' </summary>
     <Description("Gets whether the game offers the Auto/Manual toggle for this item.")>
     Public ReadOnly Property CanSwitchFireMode As Boolean
         Get
-            Return FireMode IsNot Nothing AndAlso Attribute.HasFireModeSwitch()
+            Return Attribute.HasFireModeSwitch()
         End Get
     End Property
 
     ''' <summary>
-    ''' Returns a copy of this M4A1 switched to <paramref name="mode"/>, written the way the game writes it.
+    ''' Returns a copy of this item switched to <paramref name="mode"/>, written the way the game writes it:
+    ''' the item becomes an M4A1, whatever it was before.
     ''' This item is not changed.
     ''' </summary>
     ''' <exception cref="InvalidOperationException">Thrown when <see cref="CanSwitchFireMode"/> is False.</exception>

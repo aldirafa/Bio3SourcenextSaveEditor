@@ -111,9 +111,9 @@ More examples, validation rules and conversions between the two models are in th
 ## Status
 
 - ✅ Offsets were checked against **one real Sourcenext save**, and loading then saving it gives the **same bytes**. Every edit is covered by [tests](./Library.Tests).
-- ⚠️ **Not yet confirmed in the game:** that edited saves load, and whether the save has a checksum.
+- ✅ Edited saves **load in the game**. ⚠️ Whether the save has a checksum is **not verified**.
 - ✅ Item attributes were worked out by testing in the game, including colours the guide leaves out and the M4A1's Auto/Manual switch.
-- ⚠️ Still being researched: the save-name and room/event values, the unit of the time counter, and a few untried attribute values. See [Research Notes](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Research-Notes).
+- ⚠️ Still being researched: the save-name and room/event values, the unit of the time counter, and the high attribute bits (`0x20`, `0x40`, `0x80`). See [Research Notes](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Research-Notes).
 - The library validates what it can: negative health and item IDs above `0x85` (which crash the game) are rejected.
 
 ## Documentation

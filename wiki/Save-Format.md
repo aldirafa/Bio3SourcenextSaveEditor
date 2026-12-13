@@ -55,7 +55,7 @@ Every inventory and item-box slot is **4 bytes**:
 | 0 | Item ID, see [Item IDs](#item-ids) |
 | 1 | Ammo or uses remaining, `00`–`FF` |
 | 2 | Attribute: how the ammo/uses are displayed (mode, colour, Auto/Manual switch), see [Item attributes](#item-attributes) |
-| 3 | Always `00`. The library keeps it as-is |
+| 3 | Usually `00`. On an item with the Auto/Manual flag it is the toggle state (`00` Auto, `01` Manual), see [Item attributes](#item-attributes). The library keeps it as-is otherwise |
 
 An empty slot is `00 00 00 00`. Example, the first 5 slots of Jill's inventory in the sample (`0x040C`):
 
@@ -242,6 +242,9 @@ Observed when setting the flag by hand and then switching mode in the game:
 
 - Infinite ammo stays infinite (`0x17` ↔ `0x13`, and `0x1B` behaves the same way).
 - A **count or percentage becomes a percentage**: `0x1D` and `0x15` both become `0x16` (auto) or `0x12` (manual). The same goes for "no display" with the flag (`0x10`, `0x14`, `0x18`, `0x1C`).
+- The flag works on **any item**, not only the M4A1: the toggle shows, and pressing it turns the item into an M4A1 of that mode with the attribute behaviour above.
+- Colour with no display mode (`0x04`, `0x08`, `0x0C`) and the plain no-display value show nothing and have no toggle. The flag with no display mode (`0x10`, `0x14`, `0x18`, `0x1C`) shows nothing either, but has the toggle.
+- Percentage is used by the M4A1 and the assault rifle ammo; see the ammo notes in [[Research Notes]].
 - Only attributes **with the `0x10` flag (`0x10`–`0x1F`) have a toggle** in the game. `0x00`–`0x0F` show none, even on an M4A1 ID (`Item.CanSwitchFireMode` is false).
 - The colour is overwritten: red for auto, green for manual, whatever it was before.
 
