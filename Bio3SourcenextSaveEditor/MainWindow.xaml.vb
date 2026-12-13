@@ -1,4 +1,4 @@
-﻿Imports Library
+﻿Imports RE3.Sourcenext.SaveFile
 Imports System.Windows.Input
 Imports System.Windows.Media.Effects
 Imports System.Windows.Media
@@ -7,7 +7,7 @@ Imports System.Threading.Tasks
 Partial Class MainWindow
     Inherits Wpf.Ui.Controls.FluentWindow
 
-    Private saveGame As Library.SaveGame
+    Private saveGame As RE3.Sourcenext.SaveFile.SaveGame
 
     ' Cache delegates to avoid allocating new delegate instances for every item
     Private ReadOnly ItemClickHandler As RoutedEventHandler = AddressOf ItemInteractable_Click
@@ -28,11 +28,11 @@ Partial Class MainWindow
             ' Disable controls during load
             SetControlsEnabled(False)
 
-            Dim loadedSave As Library.SaveGame = Nothing
+            Dim loadedSave As RE3.Sourcenext.SaveFile.SaveGame = Nothing
             Try
                 ' Load the save file on a background thread to avoid blocking the UI
                 loadedSave = Await Task.Run(Function()
-                                                Return New Library.SaveGame(fileName)
+                                                Return New RE3.Sourcenext.SaveFile.SaveGame(fileName)
                                             End Function)
 
                 StatusTextBlock.Text = "Preparing UI..."
@@ -232,6 +232,6 @@ Partial Class MainWindow
     End Sub
 
     Private Sub AppMainWindow_Loaded(sender As Object, e As RoutedEventArgs) Handles AppMainWindow.Loaded
-        CreditsTextBlock.Text = String.Join(Environment.NewLine, {"Credits:", Library.Utils.GetCreditsString()})
+        CreditsTextBlock.Text = String.Join(Environment.NewLine, {"Credits:", RE3.Sourcenext.SaveFile.Utils.GetCreditsString()})
     End Sub
 End Class

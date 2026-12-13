@@ -14,10 +14,9 @@ Public Module ItemImage
     Public Function GetItemImageAtlas() As ImageSource
         If _atlas Is Nothing Then
             Dim bitmap As New BitmapImage()
-            ' Ask the Library project for a stream to the embedded atlas so the Library remains UI-agnostic
-            Dim atlasStream As IO.Stream = Library.ItemImage.OpenItemAtlasStream()
+            Dim atlasStream As IO.Stream = OpenItemAtlasStream()
             If atlasStream Is Nothing Then
-                Throw New FileNotFoundException("Embedded item atlas (26073.png) not found in Library assembly resources.")
+                Throw New FileNotFoundException("Embedded item atlas (26073.png) not found in the editor's resources.")
             End If
 
             bitmap.BeginInit()
@@ -30,6 +29,18 @@ Public Module ItemImage
             _atlas = bitmap
         End If
         Return _atlas
+    End Function
+
+    ''' <summary>
+    ''' Opens the item atlas (26073.png), which is embedded in this editor and not in the Library package.
+    ''' Returns Nothing if the resource can't be found.
+    ''' </summary>
+    Private Function OpenItemAtlasStream() As IO.Stream
+        Dim asm = GetType(ItemImage).Assembly
+        For Each n In asm.GetManifestResourceNames()
+            If n.EndsWith("26073.png", StringComparison.OrdinalIgnoreCase) Then Return asm.GetManifestResourceStream(n)
+        Next
+        Return Nothing
     End Function
 
     Function GetItemImageRectangle(itemIndex As Integer) As Int32Rect
@@ -54,7 +65,7 @@ Public Module ItemImage
 
     Public Function DrawEmptyItem() As DrawingVisual
         Dim drawingVisual As New DrawingVisual()
-        Dim itemImage = GetItemImage(Library.ItemImage.ItemIDToImageIndex(Library.ItemID.Empty))
+        Dim itemImage = GetItemImage(RE3.Sourcenext.SaveFile.ItemImage.ItemIDToImageIndex(RE3.Sourcenext.SaveFile.ItemID.Empty))
         Using drawingContext As DrawingContext = drawingVisual.RenderOpen()
             Dim rect As New Rect(0, 0, itemImage.Width, itemImage.Height)
             rect.Inflate(-1, -1)
@@ -66,28 +77,28 @@ Public Module ItemImage
         Return drawingVisual
     End Function
 
-    Public Function DrawItem(i As Library.Item) As DrawingVisual
-        If i.ID = Library.ItemID.Empty Then Return DrawEmptyItem()
-        Dim itemImage = GetItemImage(Library.ItemImage.ItemIDToImageIndex(i.ID))
+    Public Function DrawItem(i As RE3.Sourcenext.SaveFile.Item) As DrawingVisual
+        If i.ID = RE3.Sourcenext.SaveFile.ItemID.Empty Then Return DrawEmptyItem()
+        Dim itemImage = GetItemImage(RE3.Sourcenext.SaveFile.ItemImage.ItemIDToImageIndex(i.ID))
         Dim drawingVisual As New DrawingVisual()
         Using DrawingContext As DrawingContext = drawingVisual.RenderOpen()
             DrawingContext.DrawImage(itemImage, New Rect(0, 0, itemImage.Width, itemImage.Height))
-            Dim shouldDrawAmmo As Boolean = i.Attribute <> Library.ItemAttribute.NoAmmoDisplay
+            Dim shouldDrawAmmo As Boolean = i.Attribute <> RE3.Sourcenext.SaveFile.ItemAttribute.NoAmmoDisplay
             If shouldDrawAmmo Then
                 Dim foregroundColor As SolidColorBrush = Brushes.White
 
                 If CInt(i.Attribute) = 18 Then
-                    i.Attribute = Library.ItemAttribute.AmmoDisplayPercentageGreen
+                    i.Attribute = RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayPercentageGreen
                 ElseIf CInt(i.Attribute) = 22 Then
-                    i.Attribute = Library.ItemAttribute.AmmoDisplayPercentageRed
+                    i.Attribute = RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayPercentageRed
                 End If
 
                 Select Case i.Attribute
-                    Case Library.ItemAttribute.AmmoDisplayInfiniteBlue, Library.ItemAttribute.AmmoDisplayBlue, Library.ItemAttribute.AmmoDisplayPercentageBlue
+                    Case RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayInfiniteBlue, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayBlue, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayPercentageBlue
                         foregroundColor = Brushes.Blue
-                    Case Library.ItemAttribute.AmmoDisplayInfiniteRed, Library.ItemAttribute.AmmoDisplayRed, Library.ItemAttribute.AmmoDisplayPercentageRed
+                    Case RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayInfiniteRed, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayRed, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayPercentageRed
                         foregroundColor = Brushes.Red
-                    Case Library.ItemAttribute.AmmoDisplayInfiniteGreen, Library.ItemAttribute.AmmoDisplayGreen, Library.ItemAttribute.AmmoDisplayPercentageGreen
+                    Case RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayInfiniteGreen, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayGreen, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayPercentageGreen
                         foregroundColor = Brushes.Green
                 End Select
 
@@ -96,13 +107,13 @@ Public Module ItemImage
                 Dim textPoint As Point = New Point(itemImage.Width, itemImage.Height)
 
                 Select Case i.Attribute
-                    Case Library.ItemAttribute.AmmoDisplayInfiniteBlue, Library.ItemAttribute.AmmoDisplayInfiniteRed, Library.ItemAttribute.AmmoDisplayInfiniteGreen
+                    Case RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayInfiniteBlue, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayInfiniteRed, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayInfiniteGreen
                         text = "∞"
                         fontSize = 18
                         textPoint.Y += 6
-                    Case Library.ItemAttribute.AmmoDisplayPercentageBlue, Library.ItemAttribute.AmmoDisplayPercentageGreen, Library.ItemAttribute.AmmoDisplayPercentageRed
+                    Case RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayPercentageBlue, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayPercentageGreen, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayPercentageRed
                         text = $"{i.Ammo}%"
-                    Case Library.ItemAttribute.AmmoDisplayBlue, Library.ItemAttribute.AmmoDisplayRed, Library.ItemAttribute.AmmoDisplayGreen
+                    Case RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayBlue, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayRed, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayGreen
                         text = i.Ammo.ToString()
                     Case Else
                         text = i.Ammo.ToString()

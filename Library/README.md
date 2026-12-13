@@ -9,7 +9,7 @@ This library is proud to be fully developed in Visual Basic .NET.
 - `SaveGame` model for reading, modifying and saving `.bio3` files.
 - `Inventory` and `Item` types to represent player inventories and items.
 - Enum helpers and descriptions in `Utils` for display text.
-- `ItemImage` helper that maps `ItemID` → image atlas index and exposes a platform-agnostic `Stream` to the embedded item atlas PNG via `OpenItemAtlasStream()`.
+- `ItemImage` helper that maps `ItemID` → image atlas index (the atlas picture itself lives in the editor, not in this package).
 
 ## Target framework
 
@@ -17,13 +17,13 @@ This library is proud to be fully developed in Visual Basic .NET.
 
 ## Getting started
 
-1. Reference the `Library` project or its compiled assembly from your application.
+1. Install the NuGet package `RE3.Sourcenext.SaveFile` (pre-release for now), or reference the `Library` project. The assembly and namespace are `RE3.Sourcenext.SaveFile`.
 2. Use `SaveGame` to load a save file, inspect or modify values, and call `Save()` to persist changes.
 
 Example: load, modify, and save
 
 ```vbnet
-Dim sg = New Library.SaveGame("C:\path\to\save.bio3")
+Dim sg = New RE3.Sourcenext.SaveFile.SaveGame("C:\path\to\save.bio3")
 sg.EpiloguesUnlocked = 8
 sg.Save()
 ```
@@ -35,28 +35,18 @@ sg.Save()
 
 ```vbnet
 Dim inv = sg.JillsInventory     ' returns a new Inventory constructed from internal bytes
-inv.SetItem(0, New Library.Item(Library.ItemID.Handgun, 15, Library.ItemAttribute.AmmoDisplayBlue))
+inv.SetItem(0, New RE3.Sourcenext.SaveFile.Item(RE3.Sourcenext.SaveFile.ItemID.Handgun, 15, RE3.Sourcenext.SaveFile.ItemAttribute.AmmoDisplayBlue))
 sg.JillsInventory = inv         ' writes back Inventory.ToBytes() into SaveGame internal buffer
 sg.Save()
 ```
 
-### Item image atlas access (UI-agnostic)
+### Item images
 
-- The library embeds the item atlas PNG as an assembly resource. To avoid pulling UI dependencies into the library, the API exposes a `Stream` to that embedded image resource:
-
-```vbnet
-Dim stream As IO.Stream = Library.ItemImage.OpenItemAtlasStream()
-If stream IsNot Nothing Then
-    ' Your UI code can create platform-specific image objects from the stream.
-End If
-```
-
-- UI projects (WPF, WinUI, etc.) should consume the stream and construct the appropriate image objects. The sample WPF UI in this repository (`Bio3SourcenextSaveEditor`) uses that stream to create a `BitmapImage` and to draw `DrawingVisual` item tiles.
+The package contains no pictures. `ItemImage.ItemIDToImageIndex(itemID)` returns the index of an item in a sprite atlas, and the WPF editor ships its own atlas (`Bio3SourcenextSaveEditor/ItemImages/26073.png`).
 
 ### Other helpers
 
-- `Library.Utils` provides methods to enumerate enums and produce human-readable descriptions (used by UI combo boxes and lists).
-- `ItemImage.ItemIDToImageIndex(itemID)` returns the atlas index for a given `ItemID`.
+- `RE3.Sourcenext.SaveFile.Utils` provides methods to enumerate enums and produce human-readable descriptions (used by UI combo boxes and lists).
 
 ## Contributing
 
@@ -75,7 +65,7 @@ End If
 
 Both models give **byte-identical results** for the same edits (the tests check every edit against both); pick whichever style fits your code.
 
-| | `Library` (mutable) | `Library.Immutable` |
+| | `Library` (mutable) | `RE3.Sourcenext.SaveFile.Immutable` |
 |---|---|---|
 | Style | Set properties, then `Save()` | Every `With...` returns a **new** object |
 | Inventories | Get a copy, change it, assign it back | `save.WithJillsInventory(Function(inv) inv.WithItem(...))` |
@@ -83,12 +73,12 @@ Both models give **byte-identical results** for the same edits (the tests check 
 
 ```vbnet
 ' Mutable
-Dim sg = New Library.SaveGame("save.bio3")
+Dim sg = New RE3.Sourcenext.SaveFile.SaveGame("save.bio3")
 sg.Health = 200
 sg.Save()
 
 ' Immutable: "save" is never modified; "edited" is a new object
-Imports Library.Immutable
+Imports RE3.Sourcenext.SaveFile.Immutable
 Dim save = New SaveGame("save.bio3")
 Dim edited = save.WithHealth(200).WithPoisoned(False)
 edited.Save()
@@ -96,8 +86,8 @@ edited.Save()
 
 ```fsharp
 // F#
-open Library
-open Library.Immutable
+open RE3.Sourcenext.SaveFile
+open RE3.Sourcenext.SaveFile.Immutable
 
 let edited =
     SaveGame("save.bio3")

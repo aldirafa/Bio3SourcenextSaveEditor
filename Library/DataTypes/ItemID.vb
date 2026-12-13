@@ -30,10 +30,10 @@ Public Enum ItemID As Byte
     <Description("Shotgun (Benelli M3S)")>
     Shotgun = &H4 ' Shotgun Benelli M3S
     ''' <summary>
-    ''' Magnum (Smith & Wesson M629C)
+    ''' Magnum (Smith &amp; Wesson M629C)
     ''' </summary>
-    <Description("Magnum (Smith & Wesson M629C)")>
-    Magnum = &H5 ' Smith & Wesson M629C .44-caliber magnum revolver
+    <Description("Magnum (Smith &amp; Wesson M629C)")>
+    Magnum = &H5 ' Smith &amp; Wesson M629C .44-caliber magnum revolver
     ''' <summary>
     ''' Grenade Launcher (Hk-p)
     ''' </summary>

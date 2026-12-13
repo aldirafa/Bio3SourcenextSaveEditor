@@ -1,5 +1,5 @@
 ﻿Imports System.Globalization
-Imports Library
+Imports RE3.Sourcenext.SaveFile
 
 Public Class ItemModifyWindow
     Public Item As Item

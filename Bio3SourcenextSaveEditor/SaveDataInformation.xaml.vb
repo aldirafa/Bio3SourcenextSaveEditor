@@ -11,13 +11,13 @@ Class SaveDataInformation
     Inherits UserControl
 
     ' Replace public field with a DependencyProperty so it can be set from XAML/designer
-    Public Shared ReadOnly SaveDataProperty As DependencyProperty = DependencyProperty.Register(NameOf(SaveData), GetType(Library.SaveGame), GetType(SaveDataInformation), New PropertyMetadata(Nothing, AddressOf OnSaveDataChanged))
+    Public Shared ReadOnly SaveDataProperty As DependencyProperty = DependencyProperty.Register(NameOf(SaveData), GetType(RE3.Sourcenext.SaveFile.SaveGame), GetType(SaveDataInformation), New PropertyMetadata(Nothing, AddressOf OnSaveDataChanged))
 
-    Public Property SaveData As Library.SaveGame
+    Public Property SaveData As RE3.Sourcenext.SaveFile.SaveGame
         Get
-            Return CType(GetValue(SaveDataProperty), Library.SaveGame)
+            Return CType(GetValue(SaveDataProperty), RE3.Sourcenext.SaveFile.SaveGame)
         End Get
-        Set(value As Library.SaveGame)
+        Set(value As RE3.Sourcenext.SaveFile.SaveGame)
             SetValue(SaveDataProperty, value)
         End Set
     End Property
@@ -31,8 +31,8 @@ Class SaveDataInformation
     ''' <summary>
     ''' Initializes a new instance of the <see cref="SaveDataInformation"/> class.
     ''' </summary>
-    ''' <param name="d">A <see cref="Library.SaveGame"/> object containing the save data.</param>
-    Public Sub New(d As Library.SaveGame)
+    ''' <param name="d">A <see cref="RE3.Sourcenext.SaveFile.SaveGame"/> object containing the save data.</param>
+    Public Sub New(d As RE3.Sourcenext.SaveFile.SaveGame)
         ' This call is required by the designer.
         InitializeComponent()
 
@@ -56,10 +56,10 @@ Class SaveDataInformation
         If SaveData Is Nothing Then Return
 
         ' Cache repeated item sources
-        Dim allItems = Library.Utils.GetAllItems()
-        Dim playAreas = Library.Utils.GetAllPlayArea()
-        Dim playerChars = Library.Utils.GetAllPlayerCharacter()
-        Dim jillOutfits = Library.Utils.GetAllJillOutfit()
+        Dim allItems = RE3.Sourcenext.SaveFile.Utils.GetAllItems()
+        Dim playAreas = RE3.Sourcenext.SaveFile.Utils.GetAllPlayArea()
+        Dim playerChars = RE3.Sourcenext.SaveFile.Utils.GetAllPlayerCharacter()
+        Dim jillOutfits = RE3.Sourcenext.SaveFile.Utils.GetAllJillOutfit()
 
         ' Initialize ComboBoxes using a small helper to reduce duplication
         ConfigureComboBox(PlayAreaComboBox, playAreas)
@@ -79,10 +79,10 @@ Class SaveDataInformation
         PlayerCharacterComboBox.SelectedValue = SaveData.Character
         JillsOutfitComboBox.SelectedValue = SaveData.Outfit
         JillsWeaponComboBox.SelectedValue = SaveData.JillsWeapon
-        JillsWeaponDisplay.Item = New Library.Item(SaveData.JillsWeapon, 1, Library.ItemAttribute.NoAmmoDisplay)
+        JillsWeaponDisplay.Item = New RE3.Sourcenext.SaveFile.Item(SaveData.JillsWeapon, 1, RE3.Sourcenext.SaveFile.ItemAttribute.NoAmmoDisplay)
         JillsSidepackToggleSwitch.IsChecked = SaveData.JillSidepackEnabled
         CarlosWeaponComboBox.SelectedValue = SaveData.CarlosWeapon
-        CarlosWeaponDisplay.Item = New Library.Item(SaveData.CarlosWeapon, 1, Library.ItemAttribute.NoAmmoDisplay)
+        CarlosWeaponDisplay.Item = New RE3.Sourcenext.SaveFile.Item(SaveData.CarlosWeapon, 1, RE3.Sourcenext.SaveFile.ItemAttribute.NoAmmoDisplay)
         CarlosSidepackToggleSwitch.IsChecked = SaveData.CarlosSidepack
         PoisonedStatusToggleSwitch.IsChecked = SaveData.Poisoned
 
@@ -149,24 +149,24 @@ Class SaveDataInformation
 
         If ReferenceEquals(comboBox, PlayAreaComboBox) Then
             Dim val = PlayAreaComboBox.SelectedValue
-            If val IsNot Nothing Then sd.Area = CType(val, Library.PlayArea)
+            If val IsNot Nothing Then sd.Area = CType(val, RE3.Sourcenext.SaveFile.PlayArea)
         ElseIf ReferenceEquals(comboBox, PlayerCharacterComboBox) Then
             Dim val = PlayerCharacterComboBox.SelectedValue
-            If val IsNot Nothing Then sd.Character = CType(val, Library.PlayerCharacter)
+            If val IsNot Nothing Then sd.Character = CType(val, RE3.Sourcenext.SaveFile.PlayerCharacter)
         ElseIf ReferenceEquals(comboBox, JillsOutfitComboBox) Then
             Dim val = JillsOutfitComboBox.SelectedValue
-            If val IsNot Nothing Then sd.Outfit = CType(val, Library.JillOutfit)
+            If val IsNot Nothing Then sd.Outfit = CType(val, RE3.Sourcenext.SaveFile.JillOutfit)
         ElseIf ReferenceEquals(comboBox, JillsWeaponComboBox) Then
             Dim val = JillsWeaponComboBox.SelectedValue
             If val IsNot Nothing Then
-                sd.JillsWeapon = CType(val, Library.ItemID)
-                JillsWeaponDisplay.Item = New Library.Item(sd.JillsWeapon, 1, Library.ItemAttribute.NoAmmoDisplay)
+                sd.JillsWeapon = CType(val, RE3.Sourcenext.SaveFile.ItemID)
+                JillsWeaponDisplay.Item = New RE3.Sourcenext.SaveFile.Item(sd.JillsWeapon, 1, RE3.Sourcenext.SaveFile.ItemAttribute.NoAmmoDisplay)
             End If
         ElseIf ReferenceEquals(comboBox, CarlosWeaponComboBox) Then
             Dim val = CarlosWeaponComboBox.SelectedValue
             If val IsNot Nothing Then
-                sd.CarlosWeapon = CType(val, Library.ItemID)
-                CarlosWeaponDisplay.Item = New Library.Item(sd.CarlosWeapon, 1, Library.ItemAttribute.NoAmmoDisplay)
+                sd.CarlosWeapon = CType(val, RE3.Sourcenext.SaveFile.ItemID)
+                CarlosWeaponDisplay.Item = New RE3.Sourcenext.SaveFile.Item(sd.CarlosWeapon, 1, RE3.Sourcenext.SaveFile.ItemAttribute.NoAmmoDisplay)
             End If
         End If
     End Sub

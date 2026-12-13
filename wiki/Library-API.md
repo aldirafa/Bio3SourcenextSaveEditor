@@ -1,10 +1,16 @@
 # Library API
 
-`Library` is the data model behind the editor. It has no UI dependencies and targets `net10.0`. It is not on NuGet yet: add a project reference to `Library/Library.vbproj`.
+`RE3.Sourcenext.SaveFile` is the data model behind the editor, published on NuGet (pre-release versions for now). It has no UI dependencies, contains no game assets and targets `net10.0`:
+
+```
+dotnet add package RE3.Sourcenext.SaveFile --prerelease
+```
+
+You can also add a project reference to `Library/Library.vbproj`. The folder and project are still called `Library`, but the assembly and the namespace are `RE3.Sourcenext.SaveFile`.
 
 It has **two models with the same behaviour**. Pick the style that fits your code:
 
-| | `Library` (mutable) | `Library.Immutable` |
+| | `RE3.Sourcenext.SaveFile` (mutable) | `RE3.Sourcenext.SaveFile.Immutable` |
 | --- | --- | --- |
 | Style | Set properties, then `Save()` | Every `With…` returns a **new** object |
 | Inventories | Get a copy, change it, assign it back | `save.WithJillsInventory(inv => inv.WithItem(…))` |
@@ -13,14 +19,14 @@ It has **two models with the same behaviour**. Pick the style that fits your cod
 
 Both sit on one internal class, `SaveBuffer`, which is the only place that knows the offsets and validation. The tests run every edit through both models and compare the bytes.
 
-> **Name clash:** both namespaces have a `SaveGame` and an `Inventory`. Import one namespace, or alias the other (`using ImmutableSave = Library.Immutable.SaveGame;`).
+> **Name clash:** both namespaces have a `SaveGame` and an `Inventory`. Import one namespace, or alias the other (`using ImmutableSave = RE3.Sourcenext.SaveFile.Immutable.SaveGame;`).
 
 ## Mutable model
 
 ### VB.NET
 
 ```vbnet
-Imports Library
+Imports RE3.Sourcenext.SaveFile
 
 Dim save As New SaveGame("save.bio3")
 save.Health = 200
@@ -36,7 +42,7 @@ save.Save()
 ### C#
 
 ```csharp
-using Library;
+using RE3.Sourcenext.SaveFile;
 
 var save = new SaveGame("save.bio3");
 save.Health = 200;
@@ -58,8 +64,8 @@ save.Save();
 ### VB.NET
 
 ```vbnet
-Imports Library
-Imports ImmutableSave = Library.Immutable.SaveGame
+Imports RE3.Sourcenext.SaveFile
+Imports ImmutableSave = RE3.Sourcenext.SaveFile.Immutable.SaveGame
 
 Dim save As New ImmutableSave("save.bio3")
 Dim edited = save _
@@ -72,8 +78,8 @@ edited.Save()
 ### C#
 
 ```csharp
-using Library;
-using ImmutableSave = Library.Immutable.SaveGame;
+using RE3.Sourcenext.SaveFile;
+using ImmutableSave = RE3.Sourcenext.SaveFile.Immutable.SaveGame;
 
 var save = new ImmutableSave("save.bio3");
 var edited = save
@@ -86,8 +92,8 @@ edited.Save();
 ### F#
 
 ```fsharp
-open Library
-open Library.Immutable
+open RE3.Sourcenext.SaveFile
+open RE3.Sourcenext.SaveFile.Immutable
 
 let edited =
     SaveGame("save.bio3")
@@ -101,7 +107,7 @@ edited.Save()
 
 F# needs literal suffixes where the .NET type is a `short` (`200s`) or `byte` (`15uy`).
 
-### What `Library.Immutable` offers
+### What `RE3.Sourcenext.SaveFile.Immutable` offers
 
 - **`SaveGame`**: every property has a read-only getter and a `With…` method (`WithHealth`, `WithOutfit`, `WithJillsWeapon`, …), plus `WithXYCoordinates(x, y)`, `WithAllMapsUnlocked()`, `WithAllFilesUnlocked(jillsDiary)`, and `WithFile(file)`.
 - **`Inventory`**: `inv(i)` / `inv[i]` to read, `Items` (a read-only copy), `WithItem(index, item)`, `WithItem(index, id, ammo, attribute)`, `WithItem(index, update)`, `WithoutItem(index)` and `WithItems(items)`.
@@ -119,7 +125,7 @@ var better = item.WithAmmo(30).WithAttribute(ItemAttribute.AmmoDisplayInfiniteGr
 The attribute byte of an item is a display mode, a colour and an Auto/Manual flag ([[Save Format]] has the layout). `ItemAttribute` names the combinations, and `ItemAttributeInfo` reads and builds them, so you do not need to do bit maths:
 
 ```csharp
-using Library;
+using RE3.Sourcenext.SaveFile;
 
 var attr = ItemAttribute.AmmoDisplayInfiniteRed_FireModeSwitch;   // 0x17
 attr.GetDisplayMode();                 // Infinite
@@ -152,13 +158,13 @@ let edited =
 
 `Item.FireMode` says how the weapon fires (from the ID) and `Item.ToggleMode` says what the in-game button shows (from the fourth byte). They agree on saves written by the game and can differ on hand-edited ones; `WithFireMode` always sets both.
 
-`WithFireMode` follows what was seen in the game: infinite ammo stays infinite, a count, percentage or "no display + switch flag" (`0x10`, `0x14`, `0x18`, `0x1C`) becomes a percentage, only items with the `0x10` flag have a toggle in the game (any item, not just the M4A1; attribute `0x00`–`0x0F` has none), so without it `CanSwitchFireMode` is false and `WithFireMode` throws, and with it the item **becomes an M4A1** like in the game, the colour is red for auto and green for manual, the fourth byte is set to `00` for auto and `01` for manual (the game's own idea of the current mode, so the button reads correctly), and the ammo byte is kept as-is (a handgun with `15` becomes an M4A1 showing 15%, and the game then takes 1 off the byte per 3-round trigger pull). In VB.NET the helpers are extension methods too (`attr.GetColor()`), and in F# they appear after `open Library`.
+`WithFireMode` follows what was seen in the game: infinite ammo stays infinite, a count, percentage or "no display + switch flag" (`0x10`, `0x14`, `0x18`, `0x1C`) becomes a percentage, only items with the `0x10` flag have a toggle in the game (any item, not just the M4A1; attribute `0x00`–`0x0F` has none), so without it `CanSwitchFireMode` is false and `WithFireMode` throws, and with it the item **becomes an M4A1** like in the game, the colour is red for auto and green for manual, the fourth byte is set to `00` for auto and `01` for manual (the game's own idea of the current mode, so the button reads correctly), and the ammo byte is kept as-is (a handgun with `15` becomes an M4A1 showing 15%, and the game then takes 1 off the byte per 3-round trigger pull). In VB.NET the helpers are extension methods too (`attr.GetColor()`), and in F# they appear after `open RE3.Sourcenext.SaveFile`.
 
 ## Converting between the models
 
 ```csharp
-using ImmutableSave = Library.Immutable.SaveGame;
-using ImmutableInventory = Library.Immutable.Inventory;
+using ImmutableSave = RE3.Sourcenext.SaveFile.Immutable.SaveGame;
+using ImmutableInventory = RE3.Sourcenext.SaveFile.Immutable.Inventory;
 
 var mutable  = immutableSave.ToMutable();                 // same data and file
 var immutable = ImmutableSave.FromMutable(mutable);       // a snapshot: later changes to `mutable` do not affect it
@@ -198,18 +204,7 @@ The mutable model throws from the setter and the immutable model throws from the
 ## Helpers for UIs
 
 - `Utils.GetAllItems()`, `GetAllAttributes()`, `GetAllJillOutfit()`, `GetAllPlayArea()` and `GetAllPlayerCharacter()` return dictionaries of enum value to display text, for combo boxes.
-- `ItemImage.ItemIDToImageIndex(itemID)` gives the index of an item in the sprite atlas, and `ItemImage.OpenItemAtlasStream()` opens the embedded atlas PNG as a `Stream`, so any UI toolkit can build its own image from it.
-
-```vbnet
-Dim s = Library.ItemImage.OpenItemAtlasStream()
-If s IsNot Nothing Then
-    Dim bmp As New System.Windows.Media.Imaging.BitmapImage()
-    bmp.BeginInit()
-    bmp.StreamSource = s
-    bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad
-    bmp.EndInit()
-End If
-```
+- `ItemImage.ItemIDToImageIndex(itemID)` gives the index of an item in a 7-column sprite atlas. The atlas picture itself is **not** part of the package (it is game art); the editor ships its own copy.
 
 ## See also
 

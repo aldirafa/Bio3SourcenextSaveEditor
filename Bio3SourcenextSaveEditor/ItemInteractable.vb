@@ -1,5 +1,5 @@
 ﻿''' <summary>
-''' Draws a single <see cref="Library.Item"/> that can be interacted with.
+''' Draws a single <see cref="RE3.Sourcenext.SaveFile.Item"/> that can be interacted with.
 ''' </summary>
 Public Class ItemInteractable
     Inherits FrameworkElement
@@ -8,18 +8,18 @@ Public Class ItemInteractable
 
     Public Shared ReadOnly ItemProperty As DependencyProperty = DependencyProperty.Register(
         "Item",
-        GetType(Library.Item),
+        GetType(RE3.Sourcenext.SaveFile.Item),
         GetType(ItemInteractable),
-        New PropertyMetadata(New Library.Item(Library.ItemID.Unknown_BOTU1, 0, Library.ItemAttribute.NoAmmoDisplay), AddressOf OnItemChanged))
+        New PropertyMetadata(New RE3.Sourcenext.SaveFile.Item(RE3.Sourcenext.SaveFile.ItemID.Unknown_BOTU1, 0, RE3.Sourcenext.SaveFile.ItemAttribute.NoAmmoDisplay), AddressOf OnItemChanged))
 
     ''' <summary>
     ''' The item that this element displays.
     ''' </summary>
-    Public Property Item As Library.Item
+    Public Property Item As RE3.Sourcenext.SaveFile.Item
         Get
-            Return DirectCast(GetValue(ItemProperty), Library.Item)
+            Return DirectCast(GetValue(ItemProperty), RE3.Sourcenext.SaveFile.Item)
         End Get
-        Set(value As Library.Item)
+        Set(value As RE3.Sourcenext.SaveFile.Item)
             SetValue(ItemProperty, value)
         End Set
     End Property
@@ -34,7 +34,7 @@ Public Class ItemInteractable
         Me.Focusable = True
         Me.IsHitTestVisible = True
         ' Should we set default item?
-        Me.Item = New Library.Item()
+        Me.Item = New RE3.Sourcenext.SaveFile.Item()
     End Sub
 
     Private Shared Sub OnItemChanged(d As DependencyObject, e As DependencyPropertyChangedEventArgs)

@@ -111,8 +111,8 @@ Public Structure Item
     Public ReadOnly Property FireMode As FireMode?
         Get
             Select Case ID
-                Case ItemID.AssaultRifleAuto : Return Library.FireMode.Auto
-                Case ItemID.AssaultRifleManual : Return Library.FireMode.Manual
+                Case ItemID.AssaultRifleAuto : Return RE3.Sourcenext.SaveFile.FireMode.Auto
+                Case ItemID.AssaultRifleManual : Return RE3.Sourcenext.SaveFile.FireMode.Manual
                 Case Else : Return Nothing
             End Select
         End Get
@@ -132,8 +132,8 @@ Public Structure Item
         Get
             If Not CanSwitchFireMode Then Return Nothing
             Select Case FourthByte
-                Case &H0 : Return Library.FireMode.Auto
-                Case &H1 : Return Library.FireMode.Manual
+                Case &H0 : Return RE3.Sourcenext.SaveFile.FireMode.Auto
+                Case &H1 : Return RE3.Sourcenext.SaveFile.FireMode.Manual
                 Case Else : Return Nothing
             End Select
         End Get
@@ -173,9 +173,9 @@ Public Structure Item
         If displayMode <> AmmoDisplayMode.Infinite Then displayMode = AmmoDisplayMode.Percentage
 
         Dim copy = Me
-        copy.ID = If(mode = Library.FireMode.Auto, ItemID.AssaultRifleAuto, ItemID.AssaultRifleManual)
-        copy.FourthByte = If(mode = Library.FireMode.Auto, CByte(&H0), CByte(&H1))
-        copy.Attribute = Compose(displayMode, If(mode = Library.FireMode.Auto, AmmoDisplayColor.Red, AmmoDisplayColor.Green), True)
+        copy.ID = If(mode = RE3.Sourcenext.SaveFile.FireMode.Auto, ItemID.AssaultRifleAuto, ItemID.AssaultRifleManual)
+        copy.FourthByte = If(mode = RE3.Sourcenext.SaveFile.FireMode.Auto, CByte(&H0), CByte(&H1))
+        copy.Attribute = Compose(displayMode, If(mode = RE3.Sourcenext.SaveFile.FireMode.Auto, AmmoDisplayColor.Red, AmmoDisplayColor.Green), True)
         Return copy
     End Function
 

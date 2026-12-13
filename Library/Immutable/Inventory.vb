@@ -4,7 +4,7 @@ Namespace Immutable
     ''' Every <c>With...</c> method returns a new <see cref="Inventory"/> and leaves this one untouched.
     ''' </summary>
     ''' <remarks>
-    ''' This is the immutable counterpart of <see cref="Global.Library.Inventory"/>.
+    ''' This is the immutable counterpart of <see cref="Global.RE3.Sourcenext.SaveFile.Inventory"/>.
     ''' <see cref="Item"/> is a value type, so items handed out by this class are copies.
     ''' </remarks>
     Public NotInheritable Class Inventory
@@ -24,7 +24,7 @@ Namespace Immutable
         ''' Creates an inventory from raw bytes (4 per item).
         ''' </summary>
         Public Sub New(data As Byte())
-            Me.New(New Global.Library.Inventory(data).GetItems())
+            Me.New(New Global.RE3.Sourcenext.SaveFile.Inventory(data).GetItems())
         End Sub
 
         ''' <summary>
@@ -120,16 +120,16 @@ Namespace Immutable
         End Function
 
         ''' <summary>
-        ''' Creates a mutable <see cref="Global.Library.Inventory"/> with the same items.
+        ''' Creates a mutable <see cref="Global.RE3.Sourcenext.SaveFile.Inventory"/> with the same items.
         ''' </summary>
-        Public Function ToMutable() As Global.Library.Inventory
-            Return New Global.Library.Inventory(_items)
+        Public Function ToMutable() As Global.RE3.Sourcenext.SaveFile.Inventory
+            Return New Global.RE3.Sourcenext.SaveFile.Inventory(_items)
         End Function
 
         ''' <summary>
         ''' Creates an immutable inventory from a mutable one.
         ''' </summary>
-        Public Shared Function FromMutable(source As Global.Library.Inventory) As Inventory
+        Public Shared Function FromMutable(source As Global.RE3.Sourcenext.SaveFile.Inventory) As Inventory
             ArgumentNullException.ThrowIfNull(source, NameOf(source))
             Return New Inventory(source.GetItems())
         End Function

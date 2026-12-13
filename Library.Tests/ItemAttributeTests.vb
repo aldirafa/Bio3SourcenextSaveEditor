@@ -1,4 +1,4 @@
-Imports Library
+Imports RE3.Sourcenext.SaveFile
 
 ''' <summary>
 ''' The attribute byte is display mode (bits 0-1) + colour (bits 2-3) + Auto/Manual switch (bit 4).
@@ -208,7 +208,7 @@ Public Class ItemAttributeTests
 
     <Fact>
     Public Sub WithFireMode_WorksInsideAnImmutableInventoryChain()
-        Dim sample = New Library.Immutable.SaveGame(System.IO.Path.Combine(AppContext.BaseDirectory, "TestData", "sample.bio3"))
+        Dim sample = New RE3.Sourcenext.SaveFile.Immutable.SaveGame(System.IO.Path.Combine(AppContext.BaseDirectory, "TestData", "sample.bio3"))
         Dim edited = sample.WithJillsInventory(Function(inv) inv.WithItem(0, Function(i) i.WithFireMode(FireMode.Manual)))
         Assert.Equal(ItemID.AssaultRifleManual, edited.JillsInventory(0).ID)
         Assert.Equal(CByte(&H13), CByte(edited.JillsInventory(0).Attribute))

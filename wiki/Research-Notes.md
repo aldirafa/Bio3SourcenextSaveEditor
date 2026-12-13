@@ -81,6 +81,25 @@ The wiki's source is the [`wiki/`](https://github.com/aldirafa/Bio3SourcenextSav
 - **One-time setup:** enable *Wikis* in the repository settings and create the first page once in the GitHub UI (any content). That creates the wiki repository the workflow pushes to.
 - The workflow can also be started by hand from the *Actions* tab (*Sync wiki*).
 
+## Releasing the NuGet package
+
+The package is `RE3.Sourcenext.SaveFile`, built from `Library/Library.vbproj` by `.github/workflows/nuget-publish.yml`. The solution also holds the WPF editor and the tests, but only the library is packed.
+
+**One-time setup (nuget.org and GitHub)**
+
+1. Sign in to nuget.org and note your **profile name** (not your email).
+2. On nuget.org open *Trusted Publishing* and add a policy: owner `aldirafa`, repository `Bio3SourcenextSaveEditor`, workflow file `nuget-publish.yml`, environment `nuget`. The first time, the package ID does not exist yet, so create the policy for a *pending* package, or push the very first version by hand with an API key.
+3. In the GitHub repository settings add a **variable** `NUGET_USER` with the profile name, and create an **environment** called `nuget` (optionally with yourself as a required reviewer, so every publish needs a click).
+
+**Each release**
+
+1. Make sure `master` is green: `dotnet test Library.Tests`.
+2. Tag and push: `git tag v0.1.0-preview.1` then `git push origin v0.1.0-preview.1`. The tag (without the `v`) is the package version. A name like `v0.2.0` is a stable release, anything after a dash (`-preview.1`) is a pre-release.
+3. The workflow tests, packs, checks that the package holds no images or save files, then pushes it. Watch it in the *Actions* tab.
+4. A version can never be replaced on nuget.org. Fix mistakes with a new version, and *unlist* the bad one.
+
+Run the workflow from the *Actions* tab (*Publish NuGet package*) for a dry run: it builds the package and attaches it to the run, and publishes nothing.
+
 ## Credits
 
 Offsets and item values: "A guide to Resident Evil 3: Nemesis hex editing" v1.1 by "Shockproof" Jamo Koivisto ([GameFAQs](https://gamefaqs.gamespot.com/pc/431704-resident-evil-3-nemesis/faqs/36465)). Sprites by Ultimecia ([The Spriters Resource](https://www.spriters-resource.com/playstation/resi3/asset/26073/)).

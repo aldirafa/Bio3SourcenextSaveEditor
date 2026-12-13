@@ -36,12 +36,12 @@ The offsets come from the PC-version hex editing guide by Shockproof JAMO, **min
 ## How it works
 
 <p align="center">
-  <img src="./assets/readme/architecture.svg" width="100%" alt="A save.bio3 file is read by an internal SaveBuffer class that owns the offsets and validation. Two thin public models sit on top: the mutable Library.SaveGame, used by the WPF editor, and Library.Immutable.SaveGame. VB, C# and F# code can use either.">
+  <img src="./assets/readme/architecture.svg" width="100%" alt="A save.bio3 file is read by an internal SaveBuffer class that owns the offsets and validation. Two thin public models sit on top: the mutable RE3.Sourcenext.SaveFile.SaveGame, used by the WPF editor, and RE3.Sourcenext.SaveFile.Immutable.SaveGame. VB, C# and F# code can use either.">
 </p>
 
 - **`SaveBuffer`** (internal) is the only place that knows the save layout. A fix there applies to both models.
-- **`Library`** is the mutable model: set properties, call `Save()`.
-- **`Library.Immutable`** is the same data with `With…` methods that return a new save, which suits F#, functional code and undo/redo. Both give **byte-identical results** for the same edits, and the tests check that.
+- **`RE3.Sourcenext.SaveFile`** is the mutable model: set properties, call `Save()`.
+- **`RE3.Sourcenext.SaveFile.Immutable`** is the same data with `With…` methods that return a new save, which suits F#, functional code and undo/redo. Both give **byte-identical results** for the same edits, and the tests check that.
 
 ## Quick start
 
@@ -59,12 +59,18 @@ Click **Load Save File**, pick a `.bio3`, edit, then **Save Changes**. Click any
 
 ### Use the library
 
-The library is not on NuGet yet. Reference `Library/Library.vbproj` from your project. It targets `net10.0` and has no UI dependencies.
+The library is the NuGet package **`RE3.Sourcenext.SaveFile`** (pre-release versions for now). It targets `net10.0` and has no UI dependencies and no game assets:
+
+```
+dotnet add package RE3.Sourcenext.SaveFile --prerelease
+```
+
+Or reference `Library/Library.vbproj` from your own solution.
 
 **Mutable** (VB.NET): inventories are copies, so assign them back.
 
 ```vbnet
-Dim save As New Library.SaveGame("save.bio3")
+Dim save As New RE3.Sourcenext.SaveFile.SaveGame("save.bio3")
 save.Health = 200
 
 Dim inv = save.JillsInventory      ' a copy
@@ -76,8 +82,8 @@ save.Save()
 **Immutable** (C#): `save` never changes, `edited` is a new save.
 
 ```csharp
-using Library;
-using ImmutableSave = Library.Immutable.SaveGame;
+using RE3.Sourcenext.SaveFile;
+using ImmutableSave = RE3.Sourcenext.SaveFile.Immutable.SaveGame;
 
 var save = new ImmutableSave("save.bio3");
 var edited = save
@@ -91,8 +97,8 @@ edited.Save();
 <summary>The same in F#</summary>
 
 ```fsharp
-open Library
-open Library.Immutable
+open RE3.Sourcenext.SaveFile
+open RE3.Sourcenext.SaveFile.Immutable
 
 let edited =
     SaveGame("save.bio3")
