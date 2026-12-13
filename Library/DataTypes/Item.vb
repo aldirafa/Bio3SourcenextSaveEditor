@@ -100,6 +100,50 @@ Public Structure Item
     End Function
 
     ''' <summary>
+    ''' Gets the fire mode of an M4A1, or <c>Nothing</c> for any other item.
+    ''' </summary>
+    ''' <remarks>
+    ''' Read from the item ID (<see cref="ItemID.AssaultRifleAuto"/> / <see cref="ItemID.AssaultRifleManual"/>).
+    ''' The game also changes the attribute colour when the mode is switched, see <see cref="WithFireMode"/>.
+    ''' </remarks>
+    <Description("Gets the fire mode of an M4A1, or Nothing for other items.")>
+    Public ReadOnly Property FireMode As FireMode?
+        Get
+            Select Case ID
+                Case ItemID.AssaultRifleAuto : Return Library.FireMode.Auto
+                Case ItemID.AssaultRifleManual : Return Library.FireMode.Manual
+                Case Else : Return Nothing
+            End Select
+        End Get
+    End Property
+
+    ''' <summary>
+    ''' Returns a copy of this M4A1 switched to <paramref name="mode"/>, written the way the game writes it.
+    ''' This item is not changed.
+    ''' </summary>
+    ''' <exception cref="InvalidOperationException">Thrown when the item is not an M4A1.</exception>
+    ''' <remarks>
+    ''' Sets the item ID (auto 0x0F / manual 0x0E), turns on the Auto/Manual switch flag (0x10) and sets the
+    ''' ammo display colour (auto = red, manual = green). Infinite ammo stays infinite; a count or percentage
+    ''' becomes a percentage, as the game does when you switch. The ammo byte is kept.
+    ''' For example 0x17 (infinite, red, switch) becomes 0x13 for manual.
+    ''' </remarks>
+    <Description("Returns a copy of this M4A1 switched to the given fire mode.")>
+    Public Function WithFireMode(mode As FireMode) As Item
+        If Me.FireMode Is Nothing Then
+            Throw New InvalidOperationException($"Only the M4A1 has a fire mode, but this item is {ID}.")
+        End If
+
+        Dim displayMode = Attribute.GetDisplayMode()
+        If displayMode = AmmoDisplayMode.Count Then displayMode = AmmoDisplayMode.Percentage
+
+        Dim copy = Me
+        copy.ID = If(mode = Library.FireMode.Auto, ItemID.AssaultRifleAuto, ItemID.AssaultRifleManual)
+        copy.Attribute = Compose(displayMode, If(mode = Library.FireMode.Auto, AmmoDisplayColor.Red, AmmoDisplayColor.Green), True)
+        Return copy
+    End Function
+
+    ''' <summary>
     ''' Gets whether <see cref="ID"/> is an item ID known to the game (0x00 to 0x85).
     ''' </summary>
     ''' <remarks>

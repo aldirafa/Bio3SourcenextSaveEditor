@@ -72,14 +72,14 @@ Public Class SaveGameTests
     End Sub
 
     <Fact>
-    Public Sub Sample_ContainsAttributeValuesNotInEnum()
-        ' The real save has the M4A1 (auto) with attribute 0x17, which the guide does not list.
-        ' It must survive a round trip untouched.
+    Public Sub Sample_M4A1_IsInfiniteRedWithFireModeSwitch()
+        ' The real save has the M4A1 (auto) with attribute 0x17: infinite ammo, red, Auto/Manual switch.
         Dim sg = LoadSample()
         Dim first = sg.JillsInventory.GetItems()(0)
-        Assert.Equal(CType(&HF, ItemID), first.ID)
+        Assert.Equal(ItemID.AssaultRifleAuto, first.ID)
+        Assert.Equal(ItemAttribute.AmmoDisplayInfiniteRed_FireModeSwitch, first.Attribute)
         Assert.Equal(CByte(&H17), CByte(first.Attribute))
-        Assert.False([Enum].IsDefined(GetType(ItemAttribute), first.Attribute))
+        Assert.Equal(FireMode.Auto, first.FireMode)
     End Sub
 
     <Fact>
