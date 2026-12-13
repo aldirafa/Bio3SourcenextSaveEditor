@@ -150,7 +150,7 @@ let edited =
         inv.WithItem(0, fun i -> i.WithFireMode(FireMode.Manual)))
 ```
 
-`WithFireMode` follows what was seen in the game: infinite ammo stays infinite, a count or percentage becomes a percentage, the colour is red for auto and green for manual, and the ammo byte is kept. In VB.NET the helpers are extension methods too (`attr.GetColor()`), and in F# they appear after `open Library`.
+`WithFireMode` follows what was seen in the game: infinite ammo stays infinite, a count, percentage or "no display + switch flag" (`0x10`, `0x14`, `0x18`, `0x1C`) becomes a percentage, an M4A1 with attribute `0x00` has no toggle in the game so `CanSwitchFireMode` is false and `WithFireMode` throws, the colour is red for auto and green for manual, and the ammo byte is kept. In VB.NET the helpers are extension methods too (`attr.GetColor()`), and in F# they appear after `open Library`.
 
 ## Converting between the models
 

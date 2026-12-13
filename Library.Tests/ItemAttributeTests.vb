@@ -82,43 +82,43 @@ Public Class ItemAttributeTests
         Assert.Equal(mode, item.FireMode)
     End Sub
 
-    ' Every value 0x00-0x1F, assuming each one behaves as if it had the Auto/Manual switch.
-    ' Rule observed in game: the infinite family stays infinite (auto 0x17, manual 0x13); count and
-    ' percentage both become percentage (auto 0x16, manual 0x12). Rows 0x00/0x04/0x08/0x0C/0x10/0x14/0x18/0x1C
-    ' (no display) were NOT observed: the library keeps 'no display' and only applies colour and flag.
+    ' Every value 0x00-0x1F, observed in game (04/08/0C were assumed to behave like 10/14/18/1C).
+    ' 0x00: the game shows no Auto/Manual toggle at all (-1 = cannot switch).
+    ' Infinite family stays infinite (auto 0x17, manual 0x13); everything else, including "no display" with
+    ' the 0x10 flag, becomes a percentage (auto 0x16, manual 0x12).
     ' Columns: before, after switching to Auto, after switching to Manual.
     <Fact>
     Public Sub WithFireMode_AllValues_00_To_1F()
         Dim table(,) As Integer = {
-            {&H00, &H14, &H10},
+            {&H00, -1, -1},
             {&H01, &H16, &H12},
             {&H02, &H16, &H12},
             {&H03, &H17, &H13},
-            {&H04, &H14, &H10},
+            {&H04, &H16, &H12},
             {&H05, &H16, &H12},
             {&H06, &H16, &H12},
             {&H07, &H17, &H13},
-            {&H08, &H14, &H10},
+            {&H08, &H16, &H12},
             {&H09, &H16, &H12},
             {&H0A, &H16, &H12},
             {&H0B, &H17, &H13},
-            {&H0C, &H14, &H10},
+            {&H0C, &H16, &H12},
             {&H0D, &H16, &H12},
             {&H0E, &H16, &H12},
             {&H0F, &H17, &H13},
-            {&H10, &H14, &H10},
+            {&H10, &H16, &H12},
             {&H11, &H16, &H12},
             {&H12, &H16, &H12},
             {&H13, &H17, &H13},
-            {&H14, &H14, &H10},
+            {&H14, &H16, &H12},
             {&H15, &H16, &H12},
             {&H16, &H16, &H12},
             {&H17, &H17, &H13},
-            {&H18, &H14, &H10},
+            {&H18, &H16, &H12},
             {&H19, &H16, &H12},
             {&H1A, &H16, &H12},
             {&H1B, &H17, &H13},
-            {&H1C, &H14, &H10},
+            {&H1C, &H16, &H12},
             {&H1D, &H16, &H12},
             {&H1E, &H16, &H12},
             {&H1F, &H17, &H13}
@@ -126,8 +126,14 @@ Public Class ItemAttributeTests
         For i = 0 To table.GetLength(0) - 1
             Dim before = CByte(table(i, 0))
             For Each startId In {ItemID.AssaultRifleAuto, ItemID.AssaultRifleManual}
-                Dim auto = M4(startId, before).WithFireMode(FireMode.Auto)
-                Dim manual = M4(startId, before).WithFireMode(FireMode.Manual)
+                Dim item = M4(startId, before)
+                If table(i, 1) < 0 Then
+                    Assert.False(item.CanSwitchFireMode)
+                    Assert.Throws(Of InvalidOperationException)(Function() item.WithFireMode(FireMode.Auto))
+                    Continue For
+                End If
+                Dim auto = item.WithFireMode(FireMode.Auto)
+                Dim manual = item.WithFireMode(FireMode.Manual)
                 Assert.True(CByte(table(i, 1)) = CByte(auto.Attribute), $"0x{before:X2} -> auto: expected 0x{table(i, 1):X2}, got 0x{CByte(auto.Attribute):X2}")
                 Assert.True(CByte(table(i, 2)) = CByte(manual.Attribute), $"0x{before:X2} -> manual: expected 0x{table(i, 2):X2}, got 0x{CByte(manual.Attribute):X2}")
                 Assert.Equal(ItemID.AssaultRifleAuto, auto.ID)
