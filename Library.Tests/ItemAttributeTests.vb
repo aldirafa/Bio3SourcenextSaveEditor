@@ -138,6 +138,8 @@ Public Class ItemAttributeTests
                 Assert.True(CByte(table(i, 2)) = CByte(manual.Attribute), $"0x{before:X2} -> manual: expected 0x{table(i, 2):X2}, got 0x{CByte(manual.Attribute):X2}")
                 Assert.Equal(ItemID.AssaultRifleAuto, auto.ID)
                 Assert.Equal(ItemID.AssaultRifleManual, manual.ID)
+                Assert.Equal(CByte(&H1), auto.FourthByte)
+                Assert.Equal(CByte(&H0), manual.FourthByte)
             Next
         Next
     End Sub
@@ -154,6 +156,7 @@ Public Class ItemAttributeTests
     <Fact>
     Public Sub WithFireMode_RoundTripsAutoManualAuto()
         Dim start = M4(ItemID.AssaultRifleAuto, &H17)
+        start.FourthByte = &H1
         Assert.Equal(start.ToBytes(), start.WithFireMode(FireMode.Manual).WithFireMode(FireMode.Auto).ToBytes())
     End Sub
 

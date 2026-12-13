@@ -245,7 +245,9 @@ Observed when setting the flag by hand and then switching mode in the game:
 - Only attributes **with the `0x10` flag (`0x10`–`0x1F`) have a toggle** in the game. `0x00`–`0x0F` show none, even on an M4A1 ID (`Item.CanSwitchFireMode` is false).
 - The colour is overwritten: red for auto, green for manual, whatever it was before.
 
-`Item.WithFireMode(FireMode.Auto | FireMode.Manual)` writes the ID, flag and colour together, the way the game does. See [[Library API]].
+- The **fourth byte of the slot** is the toggle state, independent of the item ID. With the `0x10` flag set: `00` makes the game show the button **"Auto"**; pressing it gives ID `0x0F`, the colour rules above, and fourth byte `01`. `01` shows **"Manual"**; pressing it gives ID `0x0E` and fourth byte `00`. How the weapon fires follows the **ID**, the ammo colour follows the **attribute**, and the button text follows the **fourth byte**, so a hand-edited slot can disagree with itself (for example `0F FF 17 00` fires auto but offers "Auto").
+
+`Item.WithFireMode(FireMode.Auto | FireMode.Manual)` writes the ID, fourth byte, flag and colour together, the way the game does. See [[Library API]].
 
 ### Named values
 
