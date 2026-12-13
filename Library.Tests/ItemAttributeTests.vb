@@ -138,6 +138,8 @@ Public Class ItemAttributeTests
                 Assert.True(CByte(table(i, 2)) = CByte(manual.Attribute), $"0x{before:X2} -> manual: expected 0x{table(i, 2):X2}, got 0x{CByte(manual.Attribute):X2}")
                 Assert.Equal(ItemID.AssaultRifleAuto, auto.ID)
                 Assert.Equal(ItemID.AssaultRifleManual, manual.ID)
+                Assert.Equal(FireMode.Auto, auto.ToggleMode)
+                Assert.Equal(FireMode.Manual, manual.ToggleMode)
                 Assert.Equal(CByte(&H0), auto.FourthByte)
                 Assert.Equal(CByte(&H1), manual.FourthByte)
             Next
@@ -160,6 +162,24 @@ Public Class ItemAttributeTests
         Dim first = slot.WithFireMode(FireMode.Manual)
         Assert.Equal(New Byte() {&HE, &HFF, &H13, &H1}, first.ToBytes())
         Assert.Equal(New Byte() {&HF, &HFF, &H17, &H0}, first.WithFireMode(FireMode.Auto).ToBytes())
+    End Sub
+
+    <Fact>
+    Public Sub ToggleMode_ReadsTheFourthByte_AndCanDifferFromFireMode()
+        Dim consistent = New Item(New Byte() {&HF, &HFF, &H17, &H0})
+        Assert.Equal(FireMode.Auto, consistent.FireMode)
+        Assert.Equal(FireMode.Auto, consistent.ToggleMode)
+        Assert.Equal(FireMode.Manual, New Item(New Byte() {&HE, &HFF, &H13, &H1}).ToggleMode)
+
+        ' Hand-edited: fires auto (ID) but the button says "Manual" (fourth byte).
+        Dim mixed = New Item(New Byte() {&HF, &HFF, &H17, &H1})
+        Assert.Equal(FireMode.Auto, mixed.FireMode)
+        Assert.Equal(FireMode.Manual, mixed.ToggleMode)
+
+        ' No toggle: no flag, a strange fourth byte, or not an M4A1.
+        Assert.Null(New Item(New Byte() {&HF, &HFF, &H7, &H1}).ToggleMode)
+        Assert.Null(New Item(New Byte() {&HF, &HFF, &H17, &H5}).ToggleMode)
+        Assert.Null(New Item(New Byte() {&H3, &H10, &H17, &H0}).ToggleMode)
     End Sub
 
     <Fact>

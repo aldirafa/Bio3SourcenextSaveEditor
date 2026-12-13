@@ -119,6 +119,27 @@ Public Structure Item
     End Property
 
     ''' <summary>
+    ''' Gets the mode the game's Auto/Manual button shows, read from the fourth byte (0x00 = Auto, 0x01 = Manual),
+    ''' or Nothing when the item has no toggle (<see cref="CanSwitchFireMode"/> is False) or the byte is something else.
+    ''' </summary>
+    ''' <remarks>
+    ''' <see cref="FireMode"/> (from the ID) says how the weapon fires; this says what the button shows and which mode
+    ''' the next press moves away from. They agree on a save written by the game and can differ on a hand-edited one.
+    ''' Use <see cref="WithFireMode"/> to change both together.
+    ''' </remarks>
+    <Description("Gets the mode the Auto/Manual button shows (fourth byte), or Nothing.")>
+    Public ReadOnly Property ToggleMode As FireMode?
+        Get
+            If Not CanSwitchFireMode Then Return Nothing
+            Select Case FourthByte
+                Case &H0 : Return Library.FireMode.Auto
+                Case &H1 : Return Library.FireMode.Manual
+                Case Else : Return Nothing
+            End Select
+        End Get
+    End Property
+
+    ''' <summary>
     ''' Gets whether the game offers the Auto/Manual toggle for this item: it must be an M4A1 and its attribute
     ''' must have the 0x10 flag (an M4A1 with attribute 0x00 to 0x0F shows no toggle in the game, even though its ID is an assault rifle).
     ''' </summary>
