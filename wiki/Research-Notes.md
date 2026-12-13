@@ -21,6 +21,7 @@ This project started as a proof of concept built from a PC-version hex guide and
 ## What has been checked
 
 - Each offset in [[Save Format]] holds a plausible documented value in the sample save.
+- Mismatch tests (ID and attribute disagreeing) and the toggle presses: fire mode follows the ID, ammo colour follows the attribute, and the button and the next switch follow the fourth byte (`00` = Auto, `01` = Manual). Verified by pressing the toggle twice on `0E FF 17 00`.
 - The attribute model (display mode, colour, Auto/Manual flag) and the M4A1 mode switch were **tested in the game** by the maintainer: yellow `0x09`–`0x0B`, flag values `0x15`, `0x1B`, `0x1D`, and the results of switching mode in the game.
 - Loading then saving the sample gives identical bytes, and every edit changes only its own bytes (`Library.Tests`).
 - The item box is **63 slots**: the guide's "bottom end" address `0x0530` is the block in row 7, not a slot.

@@ -21,7 +21,8 @@ Public Structure Item
     <Description("The attribute of the item.")>
     Public Attribute As ItemAttribute
     ''' <summary>
-    ''' The fourth byte is always 0x00.
+    ''' The fourth byte. Usually 0x00. On an M4A1 with the 0x10 attribute flag it is the toggle's own idea of the current mode:
+    ''' 0x00 = Auto (the button reads "Auto"), 0x01 = Manual (see <see cref="WithFireMode"/>).
     ''' </summary>
     <Description("The fourth byte, usually 0x00.")>
     Public FourthByte As Byte
@@ -118,6 +119,27 @@ Public Structure Item
     End Property
 
     ''' <summary>
+    ''' Gets the mode the game's Auto/Manual button shows, read from the fourth byte (0x00 = Auto, 0x01 = Manual),
+    ''' or Nothing when the item has no toggle (<see cref="CanSwitchFireMode"/> is False) or the byte is something else.
+    ''' </summary>
+    ''' <remarks>
+    ''' <see cref="FireMode"/> (from the ID) says how the weapon fires; this says what the button shows and which mode
+    ''' the next press moves away from. They agree on a save written by the game and can differ on a hand-edited one.
+    ''' Use <see cref="WithFireMode"/> to change both together.
+    ''' </remarks>
+    <Description("Gets the mode the Auto/Manual button shows (fourth byte), or Nothing.")>
+    Public ReadOnly Property ToggleMode As FireMode?
+        Get
+            If Not CanSwitchFireMode Then Return Nothing
+            Select Case FourthByte
+                Case &H0 : Return Library.FireMode.Auto
+                Case &H1 : Return Library.FireMode.Manual
+                Case Else : Return Nothing
+            End Select
+        End Get
+    End Property
+
+    ''' <summary>
     ''' Gets whether the game offers the Auto/Manual toggle for this item: it must be an M4A1 and its attribute
     ''' must have the 0x10 flag (an M4A1 with attribute 0x00 to 0x0F shows no toggle in the game, even though its ID is an assault rifle).
     ''' </summary>
@@ -134,7 +156,8 @@ Public Structure Item
     ''' </summary>
     ''' <exception cref="InvalidOperationException">Thrown when <see cref="CanSwitchFireMode"/> is False.</exception>
     ''' <remarks>
-    ''' Sets the item ID (auto 0x0F / manual 0x0E), turns on the Auto/Manual switch flag (0x10) and sets the
+    ''' Sets the item ID (auto 0x0F / manual 0x0E), the fourth byte (auto 0x00 / manual 0x01, as the game
+    ''' writes it when you press the toggle), turns on the Auto/Manual switch flag (0x10) and sets the
     ''' ammo display colour (auto = red, manual = green). Infinite ammo stays infinite; everything else (count,
     ''' percentage, and "no display" with the 0x10 flag) becomes a percentage, as observed in the game.
     ''' The ammo byte is kept. For example 0x17 (infinite, red, switch) becomes 0x13 for manual.
@@ -150,6 +173,7 @@ Public Structure Item
 
         Dim copy = Me
         copy.ID = If(mode = Library.FireMode.Auto, ItemID.AssaultRifleAuto, ItemID.AssaultRifleManual)
+        copy.FourthByte = If(mode = Library.FireMode.Auto, CByte(&H0), CByte(&H1))
         copy.Attribute = Compose(displayMode, If(mode = Library.FireMode.Auto, AmmoDisplayColor.Red, AmmoDisplayColor.Green), True)
         Return copy
     End Function
