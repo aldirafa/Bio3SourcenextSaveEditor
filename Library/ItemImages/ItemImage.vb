@@ -152,23 +152,4 @@ Public Module ItemImage
         End If
     End Function
 
-    ''' <summary>
-    ''' Opens a read-only stream to the embedded item atlas (26073.png) stored as an embedded resource in the Library assembly.
-    ''' UI code can call this method to obtain a stream without bringing WPF/UI types into the Library project.
-    ''' Returns Nothing if the resource can't be found.
-    ''' </summary>
-    Public Function OpenItemAtlasStream() As Stream
-        Dim asm = GetType(Item).Assembly
-        Dim names = asm.GetManifestResourceNames()
-        For Each n In names
-            If n.EndsWith("26073.png", StringComparison.OrdinalIgnoreCase) Then
-                Dim s = asm.GetManifestResourceStream(n)
-                If s IsNot Nothing Then
-                    Return s
-                End If
-            End If
-        Next
-        Return Nothing
-    End Function
-
 End Module

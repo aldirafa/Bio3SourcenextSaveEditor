@@ -1,5 +1,5 @@
 Imports System.IO
-Imports Library
+Imports RE3.Sourcenext.SaveFile
 
 ''' <summary>
 ''' Tests against a real Sourcenext save (TestData/sample.bio3).

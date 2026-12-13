@@ -38,29 +38,13 @@ This project is proud to be fully developed in Visual Basic .NET.
 
 ## Item atlas and images
 
-The item atlas (`26073.png`) is embedded into the `Library` assembly as a resource. The WPF project renders item images using the stream API exposed by the library so the library remains UI-agnostic.
-
-Example: open the embedded atlas stream directly from `Library` (VB.NET / WPF):
-
-```vbnet
-Dim stream = Library.ItemImage.OpenItemAtlasStream()
-If stream IsNot Nothing Then
-    Dim bmp As New System.Windows.Media.Imaging.BitmapImage()
-    bmp.BeginInit()
-    bmp.StreamSource = stream
-    bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad
-    bmp.EndInit()
-    ' Use bmp as an ImageSource
-End If
-```
-
-This project contains UI helpers in `Bio3SourcenextSaveEditor/ItemImages/ItemImage.vb` which read that stream and produce WPF `ImageSource` and `DrawingVisual` objects for item drawing.
+The item atlas (`26073.png`) is embedded in **this** project (`ItemImages/26073.png`), not in the library, so the NuGet package stays free of game art. The library only provides `ItemImage.ItemIDToImageIndex`, which maps an item to its index in the atlas.
 
 ## Project structure
 
 - `MainWindow.xaml` / `MainWindow.xaml.vb` — main UI and logic.
 - `SaveDataInformation.xaml` / `.vb` — save-data editing control.
-- `ItemImages/ItemImage.vb` — UI drawing helpers for items (loads atlas using `Library.ItemImage.OpenItemAtlasStream`).
+- `ItemImages/ItemImage.vb` — UI drawing helpers for items (loads the embedded atlas).
 - Other UI components under the project folder.
 
 ## Contributing and feedback

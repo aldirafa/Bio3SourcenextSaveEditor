@@ -8,7 +8,7 @@ Namespace Immutable
     ''' <c>save.WithHealth(200).WithPoisoned(False).WithJillsInventory(inv)</c>.
     ''' </summary>
     ''' <remarks>
-    ''' This is the immutable counterpart of <see cref="Global.Library.SaveGame"/>. Both use the same
+    ''' This is the immutable counterpart of <see cref="Global.RE3.Sourcenext.SaveFile.SaveGame"/>. Both use the same
     ''' layout code, offsets and validation, so the same edits give byte-identical results.
     ''' Invalid values (negative health, item IDs above 0x85, ...) throw from the <c>With...</c> call,
     ''' exactly as they do from the mutable setters.
@@ -82,16 +82,16 @@ Namespace Immutable
         End Function
 
         ''' <summary>
-        ''' Creates a mutable <see cref="Global.Library.SaveGame"/> with the same data and file.
+        ''' Creates a mutable <see cref="Global.RE3.Sourcenext.SaveFile.SaveGame"/> with the same data and file.
         ''' </summary>
-        Public Function ToMutable() As Global.Library.SaveGame
-            Return New Global.Library.SaveGame(buffer.ToBytes(), _file)
+        Public Function ToMutable() As Global.RE3.Sourcenext.SaveFile.SaveGame
+            Return New Global.RE3.Sourcenext.SaveFile.SaveGame(buffer.ToBytes(), _file)
         End Function
 
         ''' <summary>
         ''' Creates an immutable save from a mutable one, copying its current data.
         ''' </summary>
-        Public Shared Function FromMutable(source As Global.Library.SaveGame) As SaveGame
+        Public Shared Function FromMutable(source As Global.RE3.Sourcenext.SaveFile.SaveGame) As SaveGame
             ArgumentNullException.ThrowIfNull(source, NameOf(source))
             Return New SaveGame(source.CloneBuffer(), source.File)
         End Function

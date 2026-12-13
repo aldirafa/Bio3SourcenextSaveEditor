@@ -4,6 +4,7 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>Bio3SourcenextSaveEditor</RootNamespace>
+    <IsPackable>false</IsPackable>
     <UseWPF>true</UseWPF>
   </PropertyGroup>
 
@@ -17,6 +18,11 @@
     <Import Include="System.Windows.Media.Imaging" />
     <Import Include="System.Windows.Navigation" />
     <Import Include="System.Windows.Shapes" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Remove="ItemImages\26073.png" />
+    <EmbeddedResource Include="ItemImages\26073.png" />
   </ItemGroup>
 
   <ItemGroup>

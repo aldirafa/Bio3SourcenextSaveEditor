@@ -44,7 +44,7 @@ The tests load a real save (`Library.Tests/TestData/sample.bio3`), check what ea
 
 | Problem | What to check |
 | --- | --- |
-| Item images do not show | The atlas `Library/ItemImages/26073.png` must be an `EmbeddedResource` in `Library.vbproj`. |
+| Item images do not show | The atlas `Bio3SourcenextSaveEditor/ItemImages/26073.png` must be an `EmbeddedResource` in `Bio3SourcenextSaveEditor.vbproj`. |
 | Edits made in code are not saved | Inventories are **copies**: assign the changed inventory back (`save.JillsInventory = inv`). See [[Library API]]. |
 | `InvalidDataException` on load | The file is shorter than the 2,261 bytes needed to hold every field. It is probably not a Sourcenext save. |
 | The game crashes on the inventory | An item ID above `0x85` was written. The library refuses to write these, so check any other tool that touched the file. |

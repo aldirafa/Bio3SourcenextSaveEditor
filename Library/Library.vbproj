@@ -1,17 +1,39 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <RootNamespace>Library</RootNamespace>
+    <AssemblyName>RE3.Sourcenext.SaveFile</AssemblyName>
+    <RootNamespace>RE3.Sourcenext.SaveFile</RootNamespace>
     <TargetFramework>net10.0</TargetFramework>
-    <ImportedNamespaces>Microsoft.VisualBasic=True,System=True,System.Collections=True,System.Collections.Generic=True,System.Diagnostics=True,System.Linq=True,System.Xml.Linq=True,System.Threading.Tasks=True,Library=True</ImportedNamespaces>
+    <ImportedNamespaces>Microsoft.VisualBasic=True,System=True,System.Collections=True,System.Collections.Generic=True,System.Diagnostics=True,System.Linq=True,System.Xml.Linq=True,System.Threading.Tasks=True,RE3.Sourcenext.SaveFile=True</ImportedNamespaces>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+  </PropertyGroup>
+
+  <!-- NuGet package metadata. The version comes from the git tag in CI (-p:Version=...). -->
+  <PropertyGroup>
+    <PackageId>RE3.Sourcenext.SaveFile</PackageId>
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionSuffix>preview</VersionSuffix>
+    <Authors>aldirafa</Authors>
+    <Description>Read and edit Resident Evil 3: Nemesis (Sourcenext) .bio3 save files. A mutable model and an immutable model with With... methods, over the same tested core. Credits the "Shockproof" JAMO hex editing guide.</Description>
+    <PackageTags>resident-evil;re3;nemesis;bio3;save-editor;savegame;vb;fsharp</PackageTags>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageReadmeFile>PACKAGE.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/aldirafa/Bio3SourcenextSaveEditor</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/aldirafa/Bio3SourcenextSaveEditor</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(GITHUB_ACTIONS)' == 'true'">
+    <ContinuousIntegrationBuild>true</ContinuousIntegrationBuild>
   </PropertyGroup>
 
   <ItemGroup>
-    <None Remove="ItemImages\26073.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <EmbeddedResource Include="ItemImages\26073.png" />
+    <None Include="PACKAGE.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 
 </Project>

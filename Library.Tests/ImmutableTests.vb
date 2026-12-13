@@ -1,8 +1,8 @@
 Imports System.IO
-Imports Library
-Imports MutableSave = Library.SaveGame
-Imports ImmutableSave = Library.Immutable.SaveGame
-Imports ImmutableInv = Library.Immutable.Inventory
+Imports RE3.Sourcenext.SaveFile
+Imports MutableSave = RE3.Sourcenext.SaveFile.SaveGame
+Imports ImmutableSave = RE3.Sourcenext.SaveFile.Immutable.SaveGame
+Imports ImmutableInv = RE3.Sourcenext.SaveFile.Immutable.Inventory
 
 ''' <summary>
 ''' The immutable model must never change after creation and must produce the same bytes as the mutable one.
