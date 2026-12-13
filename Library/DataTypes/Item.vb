@@ -21,8 +21,8 @@ Public Structure Item
     <Description("The attribute of the item.")>
     Public Attribute As ItemAttribute
     ''' <summary>
-    ''' The fourth byte. Usually 0x00. On an M4A1 with the 0x10 attribute flag it is the toggle state: 0x00 makes the
-    ''' game offer "Auto", 0x01 makes it offer "Manual" (see <see cref="WithFireMode"/>).
+    ''' The fourth byte. Usually 0x00. On an M4A1 with the 0x10 attribute flag it is the toggle's own idea of the current mode:
+    ''' 0x00 = Auto (the button reads "Auto"), 0x01 = Manual (see <see cref="WithFireMode"/>).
     ''' </summary>
     <Description("The fourth byte, usually 0x00.")>
     Public FourthByte As Byte
@@ -135,8 +135,8 @@ Public Structure Item
     ''' </summary>
     ''' <exception cref="InvalidOperationException">Thrown when <see cref="CanSwitchFireMode"/> is False.</exception>
     ''' <remarks>
-    ''' Sets the item ID (auto 0x0F / manual 0x0E), the fourth byte (auto 0x01 / manual 0x00, which is what the game
-    ''' writes when you press the toggle), turns on the Auto/Manual switch flag (0x10) and sets the
+    ''' Sets the item ID (auto 0x0F / manual 0x0E), the fourth byte (auto 0x00 / manual 0x01, as the game
+    ''' writes it when you press the toggle), turns on the Auto/Manual switch flag (0x10) and sets the
     ''' ammo display colour (auto = red, manual = green). Infinite ammo stays infinite; everything else (count,
     ''' percentage, and "no display" with the 0x10 flag) becomes a percentage, as observed in the game.
     ''' The ammo byte is kept. For example 0x17 (infinite, red, switch) becomes 0x13 for manual.
@@ -152,7 +152,7 @@ Public Structure Item
 
         Dim copy = Me
         copy.ID = If(mode = Library.FireMode.Auto, ItemID.AssaultRifleAuto, ItemID.AssaultRifleManual)
-        copy.FourthByte = If(mode = Library.FireMode.Auto, CByte(&H1), CByte(&H0))
+        copy.FourthByte = If(mode = Library.FireMode.Auto, CByte(&H0), CByte(&H1))
         copy.Attribute = Compose(displayMode, If(mode = Library.FireMode.Auto, AmmoDisplayColor.Red, AmmoDisplayColor.Green), True)
         Return copy
     End Function

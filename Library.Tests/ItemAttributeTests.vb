@@ -138,8 +138,8 @@ Public Class ItemAttributeTests
                 Assert.True(CByte(table(i, 2)) = CByte(manual.Attribute), $"0x{before:X2} -> manual: expected 0x{table(i, 2):X2}, got 0x{CByte(manual.Attribute):X2}")
                 Assert.Equal(ItemID.AssaultRifleAuto, auto.ID)
                 Assert.Equal(ItemID.AssaultRifleManual, manual.ID)
-                Assert.Equal(CByte(&H1), auto.FourthByte)
-                Assert.Equal(CByte(&H0), manual.FourthByte)
+                Assert.Equal(CByte(&H0), auto.FourthByte)
+                Assert.Equal(CByte(&H1), manual.FourthByte)
             Next
         Next
     End Sub
@@ -153,10 +153,18 @@ Public Class ItemAttributeTests
         Assert.Equal(CByte(&H17), CByte(original.Attribute))
     End Sub
 
+    ' Observed in game: slot 0E FF 17 00 (button "Auto") -> press -> 0E FF 13 01 (button "Manual") -> press -> 0F FF 17 00.
+    <Fact>
+    Public Sub WithFireMode_MatchesTwoObservedTogglePresses()
+        Dim slot = New Item(New Byte() {&HE, &HFF, &H17, &H0})
+        Dim first = slot.WithFireMode(FireMode.Manual)
+        Assert.Equal(New Byte() {&HE, &HFF, &H13, &H1}, first.ToBytes())
+        Assert.Equal(New Byte() {&HF, &HFF, &H17, &H0}, first.WithFireMode(FireMode.Auto).ToBytes())
+    End Sub
+
     <Fact>
     Public Sub WithFireMode_RoundTripsAutoManualAuto()
         Dim start = M4(ItemID.AssaultRifleAuto, &H17)
-        start.FourthByte = &H1
         Assert.Equal(start.ToBytes(), start.WithFireMode(FireMode.Manual).WithFireMode(FireMode.Auto).ToBytes())
     End Sub
 
