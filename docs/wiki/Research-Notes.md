@@ -75,9 +75,9 @@ Keep the `Library` project free of UI dependencies. Anything visual goes in the 
 
 ## Maintaining this wiki
 
-The wiki's source is the [`wiki/`](https://github.com/aldirafa/Bio3SourcenextSaveEditor/tree/master/wiki) folder in the repository. A workflow (`.github/workflows/wiki-sync.yml`) copies it to the GitHub wiki whenever `wiki/` changes on `master`.
+The wiki's source is the [`docs/wiki/`](https://github.com/aldirafa/Bio3SourcenextSaveEditor/tree/master/docs/wiki) folder in the repository. A workflow (`.github/workflows/wiki-sync.yml`) copies it to the GitHub wiki whenever `docs/wiki/` changes on `master`.
 
-- **Edit the files in `wiki/`**, not the pages on github.com. The sync mirrors the folder exactly, so edits made in the wiki UI are overwritten, and pages deleted from `wiki/` are deleted from the wiki.
+- **Edit the files in `docs/wiki/`**, not the pages on github.com. The sync mirrors the folder exactly, so edits made in the wiki UI are overwritten, and pages deleted from `docs/wiki/` are deleted from the wiki.
 - **One-time setup:** enable *Wikis* in the repository settings and create the first page once in the GitHub UI (any content). That creates the wiki repository the workflow pushes to.
 - The workflow can also be started by hand from the *Actions* tab (*Sync wiki*).
 
