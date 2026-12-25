@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://www.nuget.org/packages/RE3.Sourcenext.SaveFile"><img src="https://img.shields.io/nuget/vpre/RE3.Sourcenext.SaveFile?logo=nuget&label=NuGet" alt="NuGet version"></a>
   <a href="https://www.nuget.org/packages/RE3.Sourcenext.SaveFile"><img src="https://img.shields.io/nuget/dt/RE3.Sourcenext.SaveFile?logo=nuget&label=downloads" alt="NuGet downloads"></a>
+  <a href="https://github.com/aldirafa/Bio3SourcenextSaveEditor/actions/workflows/ci.yml"><img src="https://github.com/aldirafa/Bio3SourcenextSaveEditor/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
   <a href="./LICENSE.txt"><img src="https://img.shields.io/github/license/aldirafa/Bio3SourcenextSaveEditor" alt="MIT license"></a>
   <img src="https://img.shields.io/badge/.NET-10-512BD4?logo=dotnet" alt=".NET 10">
   <a href="https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki"><img src="https://img.shields.io/badge/docs-wiki-blue?logo=github" alt="Documentation wiki"></a>
@@ -137,7 +138,7 @@ The [wiki](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki) has the de
 [Save Format](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Save-Format) ·
 [Library API](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Library-API) ·
 [Research Notes and Contributing](https://github.com/aldirafa/Bio3SourcenextSaveEditor/wiki/Research-Notes).
-Its source lives in [`wiki/`](./wiki) and is synced automatically, so propose wiki changes as pull requests.
+Its source lives in [`docs/wiki/`](./docs/wiki) and is synced automatically, so propose wiki changes as pull requests.
 
 Run the tests with `dotnet test Library.Tests`. Found something odd in a save? Open an issue with the steps and, if you can, a before/after of the bytes.
 
